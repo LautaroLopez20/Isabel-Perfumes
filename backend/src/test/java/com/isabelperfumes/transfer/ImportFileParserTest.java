@@ -146,4 +146,51 @@ class ImportFileParserTest {
                 "[{\"nombre\":\"Aqua\",\"marca\":\"Marca\"}]".getBytes(StandardCharsets.UTF_8));
         assertEquals(1, parser.parse(file).size());
     }
+
+    @Test
+    void jsonNonObjectElementIsRejected() {
+        BadRequestException e = assertThrows(BadRequestException.class,
+                () -> parser.parse(json("[{\"nombre\":\"Aqua\"},42]")));
+
+        assertTrue(e.getMessage().contains("objetos"));
+        assertTrue(e.getMessage().contains("elemento 2"));
+    }
+
+    @Test
+    void jsonColumnWithObjectValueIsRejected() {
+        BadRequestException e = assertThrows(BadRequestException.class,
+                () -> parser.parse(json("[{\"nombre\":{\"valor\":\"Aqua\"}}]")));
+
+        assertTrue(e.getMessage().contains("nombre"));
+        assertTrue(e.getMessage().contains("valor simple"));
+    }
+
+    @Test
+    void blankLinesPreservePhysicalRowNumber() {
+        String content = "id,nombre,marca,precio,stock\n"
+                + "2,Aqua,Marca,15000,5\n"
+                + "\n"
+                + "4,Perla,Otra,8000,0\n";
+        List<ImportRawRow> rows = parser.parse(csv(content));
+
+        assertEquals(2, rows.size());
+        assertEquals(2, rows.get(0).fila());
+        // La línea en blanco ocupa la fila física 3: la fila 4 no se renumera.
+        assertEquals(4, rows.get(1).fila());
+        assertEquals("Perla", rows.get(1).valores().get("nombre"));
+    }
+
+    @Test
+    void csvRowWithFewerCellsThanHeaderParsesAvailableCells() {
+        String content = "id,nombre,marca,precio,stock\n1,Aqua\n";
+        List<ImportRawRow> rows = parser.parse(csv(content));
+
+        assertEquals(1, rows.size());
+        assertEquals(2, rows.get(0).fila());
+        assertEquals("1", rows.get(0).valores().get("id"));
+        assertEquals("Aqua", rows.get(0).valores().get("nombre"));
+        assertNull(rows.get(0).valores().get("marca"));
+        assertNull(rows.get(0).valores().get("precio"));
+        assertNull(rows.get(0).valores().get("stock"));
+    }
 }

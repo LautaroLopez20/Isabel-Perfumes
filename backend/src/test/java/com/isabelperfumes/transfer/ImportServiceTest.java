@@ -354,4 +354,52 @@ class ImportServiceTest {
         assertTrue(saved.isDestacado());
         assertFalse(saved.isNuevo());
     }
+
+    @Test
+    void commitRejectsIdUpsertWhenAnotherPerfumeSharesNaturalKey() {
+        MockMultipartFile file = csv(
+                "10,\"Aqua Di Gió\",\"Giorgio Armani\",\"false\",\"Eau de toilette\","
+                + "\"Cítrica\",\"HOMBRE\",\"100\",\"EDT\",\"15000\",\"\",\"5\","
+                + "\"false\",\"false\",\"Bergamota y neroli\"");
+        when(perfumeRepository.findById(10L))
+                .thenReturn(Optional.of(perfume(10L, "Aqua Di Gió", "Giorgio Armani", 100)));
+        when(perfumeRepository.findSameProduct("Aqua Di Gió", "Giorgio Armani", 100))
+                .thenReturn(List.of(perfume(20L, "Aqua Di Gió", "Giorgio Armani", 100)));
+
+        ImportCommitResponse response = service.commit(file);
+
+        assertEquals(0, response.creados());
+        assertEquals(0, response.actualizados());
+        assertEquals(1, response.errores().size());
+        assertEquals(2, response.errores().get(0).fila());
+        assertEquals("Ya existe un perfume con ese nombre, marca y presentación",
+                response.errores().get(0).mensaje());
+        verify(perfumeRepository, never()).save(any());
+    }
+
+    @Test
+    void commitIgnoresImagenesAndUnknownColumnsInJson() {
+        MockMultipartFile file = json("[{\"nombre\":\"Aqua Di Gió\","
+                + "\"marca\":\"Giorgio Armani\",\"familia\":\"Cítrica\","
+                + "\"genero\":\"HOMBRE\",\"presentacion_ml\":100,\"precio\":15000,"
+                + "\"stock\":5,"
+                + "\"imagenes\":[{\"url\":\"https://img/1.jpg\",\"principal\":true}],"
+                + "\"color\":\"azul\","
+                + "\"notas_extra\":{\"salida\":\"bergamota\"}}]");
+
+        ImportCommitResponse response = service.commit(file);
+
+        assertEquals(1, response.creados());
+        assertEquals(0, response.actualizados());
+        assertTrue(response.errores().isEmpty());
+
+        ArgumentCaptor<Perfume> captor = ArgumentCaptor.forClass(Perfume.class);
+        verify(perfumeRepository).save(captor.capture());
+        Perfume saved = captor.getValue();
+        assertEquals("Aqua Di Gió", saved.getNombre());
+        assertEquals("Giorgio Armani", saved.getMarca());
+        assertEquals(100, saved.getPresentacionMl());
+        assertEquals(0, saved.getPrecio().compareTo(new BigDecimal("15000.00")));
+        assertEquals(5, saved.getStock());
+    }
 }

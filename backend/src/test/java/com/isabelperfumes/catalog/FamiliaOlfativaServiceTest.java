@@ -1,5 +1,6 @@
 package com.isabelperfumes.catalog;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.isabelperfumes.catalog.dto.FamiliaOlfativaRequest;
@@ -8,8 +9,11 @@ import com.isabelperfumes.common.ConflictException;
 import com.isabelperfumes.common.NotFoundException;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.Sort;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -25,9 +29,47 @@ class FamiliaOlfativaServiceTest {
             new FamiliaOlfativaService(familiaOlfativaRepository, perfumeRepository);
 
     private FamiliaOlfativa familia() {
-        FamiliaOlfativa familia = new FamiliaOlfativa("Floral");
+        return familia("Floral");
+    }
+
+    private FamiliaOlfativa familia(String nombre) {
+        FamiliaOlfativa familia = new FamiliaOlfativa(nombre);
         familia.setId(2L);
         return familia;
+    }
+
+    @Test
+    void listOrdersByName() {
+        when(familiaOlfativaRepository.findAll(any(Sort.class)))
+                .thenReturn(List.of(familia("Amaderada"), familia("Cítrica")));
+
+        List<FamiliaOlfativaResponse> result = service.list();
+
+        assertEquals(List.of("Amaderada", "Cítrica"),
+                result.stream().map(FamiliaOlfativaResponse::nombre).toList());
+
+        ArgumentCaptor<Sort> captor = ArgumentCaptor.forClass(Sort.class);
+        verify(familiaOlfativaRepository).findAll(captor.capture());
+        Sort.Order order = captor.getValue().getOrderFor("nombre");
+        assertNotNull(order, "El listado de familias debe ordenarse por nombre");
+        assertEquals(Sort.Direction.ASC, order.getDirection());
+    }
+
+    @Test
+    void updatePersistsRenamedFamily() {
+        FamiliaOlfativa familia = familia();
+        when(familiaOlfativaRepository.findById(2L)).thenReturn(Optional.of(familia));
+        when(familiaOlfativaRepository.existsByIdNotAndNombreIgnoreCase(2L, "Chipre"))
+                .thenReturn(false);
+        when(familiaOlfativaRepository.save(any(FamiliaOlfativa.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        FamiliaOlfativaResponse response =
+                service.update(2L, new FamiliaOlfativaRequest("  Chipre  "));
+
+        assertEquals("Chipre", response.nombre());
+        assertEquals("Chipre", familia.getNombre());
+        verify(familiaOlfativaRepository).save(familia);
     }
 
     @Test

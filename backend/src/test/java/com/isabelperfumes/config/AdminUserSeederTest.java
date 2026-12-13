@@ -53,4 +53,14 @@ class AdminUserSeederTest {
 
         verify(adminUserRepository, never()).save(any());
     }
+
+    @Test
+    void doesNotCreateAdminWhenOnlyOneCredentialIsMissing() {
+        new AdminUserSeeder(adminUserRepository, passwordEncoder, "admin", "").run();
+        new AdminUserSeeder(adminUserRepository, passwordEncoder, "", "secret").run();
+        new AdminUserSeeder(adminUserRepository, passwordEncoder, "admin", "   ").run();
+        new AdminUserSeeder(adminUserRepository, passwordEncoder, "   ", "secret").run();
+
+        verify(adminUserRepository, never()).save(any());
+    }
 }

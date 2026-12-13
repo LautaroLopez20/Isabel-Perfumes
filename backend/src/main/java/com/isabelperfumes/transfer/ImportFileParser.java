@@ -170,6 +170,7 @@ public class ImportFileParser {
         List<ImportRawRow> rows = new ArrayList<>();
         List<String> header = null;
         try (CSVParser parser = CSVFormat.DEFAULT.withDelimiter(delimiter)
+                .withIgnoreEmptyLines(false)
                 .parse(new java.io.StringReader(content))) {
             for (CSVRecord record : parser) {
                 List<String> cells = new ArrayList<>();

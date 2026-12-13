@@ -71,6 +71,27 @@ class LoginAttemptServiceTest {
     }
 
     @Test
+    void failuresAfterExpiredWindowCountFromZero() {
+        FakeClock clock = new FakeClock();
+        LoginAttemptService service = new LoginAttemptService(clock);
+        for (int i = 0; i < 5; i++) {
+            service.registerFailure("admin", "127.0.0.1");
+        }
+        assertTrue(service.isLocked("admin", "127.0.0.1"));
+
+        clock.advanceMillis(16 * 60 * 1000);
+        // Al consultar se descartan los intentos vencidos.
+        assertFalse(service.isLocked("admin", "127.0.0.1"));
+
+        for (int i = 0; i < 4; i++) {
+            service.registerFailure("admin", "127.0.0.1");
+            assertFalse(service.isLocked("admin", "127.0.0.1"));
+        }
+        service.registerFailure("admin", "127.0.0.1");
+        assertTrue(service.isLocked("admin", "127.0.0.1"));
+    }
+
+    @Test
     void trackingIsPerUsernameAndIp() {
         FakeClock clock = new FakeClock();
         LoginAttemptService service = new LoginAttemptService(clock);

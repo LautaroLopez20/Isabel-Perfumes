@@ -173,6 +173,58 @@ class PublicPerfumeServiceTest {
     }
 
     @Test
+    void listPaginatesSecondPageAndBeyondEnd() {
+        List<Perfume> matches = java.util.stream.IntStream.rangeClosed(1, 25)
+                .mapToObj(i -> perfume((long) i, "Perfume " + i, 5, false, false, CREACION))
+                .toList();
+        stubCount(25L);
+        stubSearch(matches);
+
+        PageResponse<PublicPerfumeResponse> secondPage =
+                service.list(null, null, null, null, null, null, null, 1, 24);
+        PageResponse<PublicPerfumeResponse> beyondEnd =
+                service.list(null, null, null, null, null, null, null, 2, 24);
+
+        assertEquals(1, secondPage.page());
+        assertEquals(24, secondPage.size());
+        assertEquals(25L, secondPage.totalElements());
+        assertEquals(2, secondPage.totalPages());
+        assertEquals(1, secondPage.content().size());
+        // A igual createdAt el desempate es por id DESC: la segunda página
+        // contiene el id más bajo.
+        assertEquals(1L, (long) secondPage.content().get(0).id());
+
+        assertEquals(2, beyondEnd.page());
+        assertTrue(beyondEnd.content().isEmpty());
+        assertEquals(2, beyondEnd.totalPages());
+    }
+
+    @Test
+    void listClampsSizeToAtLeastOne() {
+        stubCount(0L);
+        stubSearch(List.of());
+
+        PageResponse<PublicPerfumeResponse> result =
+                service.list(null, null, null, null, null, null, null, 0, 0);
+
+        assertEquals(0, result.page());
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    void destacadosClampsLimit() {
+        List<Perfume> destacados = java.util.stream.IntStream.rangeClosed(1, 12)
+                .mapToObj(i -> perfume((long) i, "Destacado " + i, 3, true, false,
+                        CREACION.minusDays(i)))
+                .toList();
+        when(perfumeRepository.findByDestacadoTrueAndStockGreaterThan(0))
+                .thenReturn(destacados);
+
+        assertEquals(1, service.destacados(0).size());
+        assertEquals(8, service.destacados(20).size());
+    }
+
+    @Test
     void listMapsDisponibleFlagWithoutExposingStock() {
         Perfume conStock = perfume(1L, "Alfa", 7, false, false, CREACION);
         Perfume sinStock = perfume(2L, "Beta", 0, false, false, CREACION);

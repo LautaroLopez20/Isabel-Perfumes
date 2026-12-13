@@ -29,6 +29,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -163,6 +164,45 @@ class ImagenServiceTest {
     }
 
     @Test
+    void uploadAcceptsExactlyFiveImages() {
+        stubPerfumeExists();
+        when(imagenRepository.findByPerfumeIdOrderByOrdenAsc(PERFUME_ID)).thenReturn(List.of());
+        when(imageStorage.upload(any())).thenAnswer(invocation -> {
+            MultipartFile file = invocation.getArgument(0);
+            return new StoredImage(
+                    "https://res.cloudinary.com/demo/" + file.getOriginalFilename(),
+                    "isabel-perfumes/" + file.getOriginalFilename());
+        });
+        List<MultipartFile> files = new ArrayList<>();
+        for (int i = 1; i <= 5; i++) {
+            files.add(file("perfume-" + i + ".jpg", "image/jpeg"));
+        }
+
+        List<ImagenResponse> responses = service.upload(PERFUME_ID, files);
+
+        assertEquals(5, responses.size());
+        assertEquals(List.of(0, 1, 2, 3, 4),
+                responses.stream().map(ImagenResponse::orden).toList());
+        assertTrue(responses.get(0).principal());
+        assertEquals(1L, responses.stream().filter(ImagenResponse::principal).count());
+        verify(imagenRepository, times(5)).save(any(Imagen.class));
+    }
+
+    @Test
+    void uploadAcceptsFileByExtensionWhenContentTypeIsGeneric() {
+        stubPerfumeExists();
+        when(imagenRepository.findByPerfumeIdOrderByOrdenAsc(PERFUME_ID)).thenReturn(List.of());
+        when(imageStorage.upload(any())).thenReturn(new StoredImage(
+                "https://res.cloudinary.com/demo/generic.png", "isabel-perfumes/generic"));
+
+        List<ImagenResponse> responses = service.upload(PERFUME_ID,
+                List.of(file("perfume.PNG", "application/octet-stream")));
+
+        assertEquals(1, responses.size());
+        verify(imageStorage).upload(any());
+    }
+
+    @Test
     void uploadRejectsInvalidFileType() {
         stubPerfumeExists();
         when(imagenRepository.findByPerfumeIdOrderByOrdenAsc(PERFUME_ID)).thenReturn(List.of());
@@ -263,6 +303,37 @@ class ImagenServiceTest {
         verify(imageStorage).delete("isabel-perfumes/imagen-2");
         assertTrue(principal.isPrincipal());
         assertFalse(noPrincipal.isPrincipal());
+    }
+
+    @Test
+    void deleteWithoutPublicIdDoesNotCallStorage() {
+        Imagen sinPublicId = new Imagen(perfume(), "https://img/sin-public-id.jpg", null, 0, true);
+        sinPublicId.setId(5L);
+        when(imagenRepository.findById(5L)).thenReturn(Optional.of(sinPublicId));
+        when(imagenRepository.findByPerfumeIdOrderByOrdenAsc(PERFUME_ID))
+                .thenReturn(List.of(sinPublicId));
+
+        service.delete(5L);
+
+        verify(imagenRepository).delete(sinPublicId);
+        verify(imageStorage, never()).delete(anyString());
+    }
+
+    @Test
+    void deleteNonPrincipalWithoutAnyPrincipalPromotesLowestOrder() {
+        Imagen primera = imagen(1L, 0, false);
+        Imagen borrada = imagen(2L, 1, false);
+        Imagen tercera = imagen(3L, 2, false);
+        when(imagenRepository.findById(2L)).thenReturn(Optional.of(borrada));
+        when(imagenRepository.findByPerfumeIdOrderByOrdenAsc(PERFUME_ID))
+                .thenReturn(List.of(primera, borrada, tercera));
+
+        service.delete(2L);
+
+        verify(imagenRepository).delete(borrada);
+        verify(imageStorage).delete("isabel-perfumes/imagen-2");
+        assertTrue(primera.isPrincipal());
+        assertFalse(tercera.isPrincipal());
     }
 
     @Test

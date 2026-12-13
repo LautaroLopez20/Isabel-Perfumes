@@ -21,6 +21,7 @@ permissions:
   - { action: "shell", resource: "npm run build*", effect: "allow" }
   - { action: "shell", resource: "npm test*", effect: "allow" }
   - { action: "shell", resource: "docker compose up -d db*", effect: "allow" }
+  - { action: "shell", resource: "git *", effect: "deny" }
   # A qué subagentes puede llamar. "explore" es el explorador que ya trae OpenCode.
   - { action: "subagent", resource: "explore", effect: "allow" }
   - { action: "subagent", resource: "implementer", effect: "allow" }

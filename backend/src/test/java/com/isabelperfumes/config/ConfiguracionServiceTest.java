@@ -51,6 +51,25 @@ class ConfiguracionServiceTest {
     }
 
     @Test
+    void getMergesNullFieldsToEmpty() {
+        Configuracion parcial = new Configuracion();
+        parcial.setId(1L);
+        parcial.setWhatsapp("5491100000000");
+        when(configuracionRepository.findById(1L)).thenReturn(Optional.of(parcial));
+
+        ConfiguracionResponse response = service.get();
+
+        assertEquals("5491100000000", response.whatsapp());
+        assertEquals("", response.instagram());
+        assertEquals("", response.direccion());
+        assertEquals("", response.horarios());
+        assertEquals("", response.textoRetiro());
+        assertEquals("", response.heroTitulo());
+        assertEquals("", response.heroSubtitulo());
+        assertEquals("", response.sobreTexto());
+    }
+
+    @Test
     void updateKeepsFieldsSentAsNull() {
         Configuracion configuracion = existingConfig();
         when(configuracionRepository.findById(1L)).thenReturn(Optional.of(configuracion));
