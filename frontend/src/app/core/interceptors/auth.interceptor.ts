@@ -18,17 +18,19 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
+  const AUTH_EXCEPTIONS = new Set(['/api/auth/login', '/api/auth/me', '/api/auth/password']);
+
   const request = req.clone({ withCredentials: true });
 
   return next(request).pipe(
     catchError((error: unknown) => {
+      const urlExactMatch = AUTH_EXCEPTIONS.has(request.url);
+
       if (
         error instanceof HttpErrorResponse &&
         error.status === 401 &&
         request.url.startsWith('/api/') &&
-        !request.url.includes('/api/auth/login') &&
-        !request.url.includes('/api/auth/me') &&
-        !request.url.includes('/api/auth/password')
+        !urlExactMatch
       ) {
         auth.endSession();
         void router.navigate(['/admin/login']);

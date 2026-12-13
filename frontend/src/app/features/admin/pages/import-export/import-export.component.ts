@@ -55,7 +55,7 @@ export class ImportExportComponent {
   readonly commitResult = signal<ImportCommitResponse | null>(null);
   readonly exporting = signal<ExportFormat | null>(null);
 
-  private readonly previewSubscription = new Subscription();
+  private previewSubscription = new Subscription();
 
   /** Helpers para la plantilla. */
   readonly formatArs = formatArs;
@@ -187,7 +187,7 @@ export class ImportExportComponent {
     // Cancelamos cualquier suscripción previa antes de suscribirnos.
     this.previewSubscription.unsubscribe();
     this.previewing.set(true);
-    this.transfer.preview(file).subscribe({
+    this.previewSubscription = this.transfer.preview(file).subscribe({
       next: (rows) => {
         this.rows.set(rows);
         this.previewing.set(false);

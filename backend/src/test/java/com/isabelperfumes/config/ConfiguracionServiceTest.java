@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ConfiguracionServiceTest {
@@ -72,5 +74,18 @@ class ConfiguracionServiceTest {
                 "5491100000000", null, null, null, null, null, null, null));
 
         assertEquals("5491100000000", response.whatsapp());
+    }
+
+    @Test
+    void updateOnMissingRowSavesOnce() {
+        when(configuracionRepository.findById(1L)).thenReturn(Optional.empty());
+        when(configuracionRepository.save(any(Configuracion.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.update(new ConfiguracionUpdateRequest(
+                "5491145678901", null, null, null, null, null, null, null));
+
+        // Crear la fila por defecto y persistir el cambio debe ser una sola escritura.
+        verify(configuracionRepository, times(1)).save(any(Configuracion.class));
     }
 }

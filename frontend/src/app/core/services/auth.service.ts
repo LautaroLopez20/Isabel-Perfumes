@@ -1,7 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, catchError, map, of, shareReplay, tap } from 'rxjs';
+import { Observable, catchError, map, of, tap } from 'rxjs';
 import {
   PasswordChangeRequest,
   PasswordChangeResponse,
@@ -50,21 +50,25 @@ export class AuthService {
     if (this.sessionCheckedSignal()) {
       return of(this.userSignal() !== null);
     }
-    if (!this.sessionCheck$) {
-      this.sessionCheck$ = this.http.get<SessionUser>('/api/auth/me').pipe(
-        map((user) => {
-          this.userSignal.set(user);
-          this.sessionCheckedSignal.set(true);
-          return true;
-        }),
-        catchError(() => {
+    return this.http.get<SessionUser>('/api/auth/me').pipe(
+      map((user) => {
+        this.userSignal.set(user);
+        this.sessionCheckedSignal.set(true);
+        return true;
+      }),
+      catchError((error) => {
+        if (error instanceof HttpErrorResponse && error.status === 401) {
           this.clearSession();
+          this.sessionCheckedSignal.set(true);
           return of(false);
-        }),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
-    }
-    return this.sessionCheck$;
+        }
+        // Errores de red u otros: no set sessionCheckedSignal, dejar que la
+        // próxima llamada a checkSession() vuelva a consultar GET /api/auth/me.
+        // No hacemos clearSession para que el admin siga "sin verificar" y la
+        // próxima petición intente refrescar la sesión.
+        return of(false);
+      }),
+    );
   }
 
   logout(): Observable<void> {

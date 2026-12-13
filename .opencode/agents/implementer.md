@@ -18,6 +18,7 @@ permissions:
   - { action: "edit", resource: "*", effect: "allow" }
   # Solo los comandos que necesita: tests, build, dependencias y BD local.
   - { action: "shell", resource: "*", effect: "allow" }
+  - { action: "shell", resource: "git *", effect: "deny" }
 ---
 Eres el implementador de Isabel Perfumes, un catálogo digital de perfumes con
 panel de administración: Angular en el frontend; Spring Boot + Maven (Java 21),

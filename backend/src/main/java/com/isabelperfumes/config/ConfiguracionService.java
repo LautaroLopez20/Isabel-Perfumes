@@ -62,7 +62,7 @@ public class ConfiguracionService {
     private Configuracion createDefault() {
         Configuracion configuracion = new Configuracion();
         configuracion.setId(CONFIGURACION_ID);
-        return configuracionRepository.save(configuracion);
+        return configuracion;
     }
 
     private ConfiguracionResponse toResponse(Configuracion configuracion) {

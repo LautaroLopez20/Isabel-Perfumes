@@ -17,6 +17,7 @@ permissions:
   - { action: "edit", resource: "backend/src/test/*", effect: "allow" }
   - { action: "edit", resource: "frontend/src/**/*.spec.ts", effect: "allow" }
   - { action: "shell", resource: "*", effect: "allow" }
+  - { action: "shell", resource: "git *", effect: "deny" }
 ---
 Eres el tester de Isabel Perfumes: backend Spring Boot (JUnit) y frontend
 Angular (specs).

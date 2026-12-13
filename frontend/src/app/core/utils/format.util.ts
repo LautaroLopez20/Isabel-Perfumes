@@ -1,8 +1,8 @@
 import { Concentracion, Genero } from '../models/perfume.model';
 
 const arsFormatter = new Intl.NumberFormat('es-AR', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
 });
 
 /** Precio en ARS con formato $15.000 (es-AR). */
