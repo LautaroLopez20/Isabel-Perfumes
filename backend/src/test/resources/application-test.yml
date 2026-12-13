@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/isabel_perfumes
+    username: isabel_perfumes
+    password: isabel_perfumes
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 60MB
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 604800
+      cookie:
+        http-only: true
+        same-site: strict
+
+# Variables de entorno vacías para que el seeder y Cloudinary no dependan de credenciales reales
+ADMIN_USERNAME:
+ADMIN_PASSWORD:
+CLOUDINARY_URL:

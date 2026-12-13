@@ -1,0 +1,86 @@
+<div class="cuenta">
+  <header class="page-header">
+    <div>
+      <p class="admin-eyebrow">Panel</p>
+      <h1 class="admin-section-title">Cuenta</h1>
+    </div>
+    <a routerLink="/admin/dashboard" class="admin-btn admin-btn--ghost"
+      >Volver al dashboard</a
+    >
+  </header>
+
+  <section class="admin-card form-card" aria-labelledby="cuenta-title">
+    <h2 id="cuenta-title" class="form-title">Cambiar contraseña</h2>
+    <p class="form-hint">
+      Sesión de <strong>{{ auth.user()?.username }}</strong>. La nueva
+      contraseña se usa en el próximo inicio de sesión. Por seguridad no hay
+      recuperación de contraseña: si la olvidás, hay que reponerla desde la
+      base de datos.
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="admin-field">
+        <label class="admin-label" for="pwd-actual">Contraseña actual</label>
+        <input
+          id="pwd-actual"
+          class="admin-input"
+          type="password"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+          placeholder="Tu contraseña actual"
+        />
+        @if (errorMessage('currentPassword'); as msg) {
+          <span class="field-error">{{ msg }}</span>
+        }
+      </div>
+
+      <div class="admin-field">
+        <label class="admin-label" for="pwd-nueva">Nueva contraseña</label>
+        <input
+          id="pwd-nueva"
+          class="admin-input"
+          type="password"
+          formControlName="newPassword"
+          autocomplete="new-password"
+          placeholder="Mínimo 8 caracteres"
+        />
+        @if (errorMessage('newPassword'); as msg) {
+          <span class="field-error">{{ msg }}</span>
+        }
+      </div>
+
+      <div class="admin-field">
+        <label class="admin-label" for="pwd-confirmar"
+          >Confirmar nueva contraseña</label
+        >
+        <input
+          id="pwd-confirmar"
+          class="admin-input"
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          placeholder="Repetí la nueva contraseña"
+        />
+        @if (mismatchError(); as msg) {
+          <span class="field-error">{{ msg }}</span>
+        } @else if (errorMessage('confirmPassword'); as msg) {
+          <span class="field-error">{{ msg }}</span>
+        }
+      </div>
+
+      @if (serverError(); as err) {
+        <div class="form-alert" role="alert">{{ err }}</div>
+      }
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="admin-btn admin-btn--solid"
+          [disabled]="saving()"
+        >
+          {{ saving() ? 'Guardando…' : 'Cambiar contraseña' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

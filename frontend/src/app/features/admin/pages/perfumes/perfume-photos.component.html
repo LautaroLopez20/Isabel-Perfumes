@@ -1,0 +1,187 @@
+<div class="photos">
+  <header class="page-header">
+    <div>
+      <p class="admin-eyebrow">Catálogo</p>
+      <h1 class="admin-section-title">Fotos</h1>
+      @if (perfume(); as p) {
+        <p class="page-sub">
+          {{ p.nombre }} · {{ p.marca }} · {{ p.presentacionMl }} ml
+        </p>
+      } @else if (loadingPerfume()) {
+        <p class="page-sub">Cargando perfume…</p>
+      }
+    </div>
+    <div class="header-actions">
+      @if (perfume(); as p) {
+        <a
+          class="admin-btn admin-btn--ghost"
+          [routerLink]="['/admin/perfumes', p.id, 'editar']"
+          >Editar perfume</a
+        >
+      }
+      <a routerLink="/admin/perfumes" class="admin-btn admin-btn--ghost"
+        >Volver al listado</a
+      >
+    </div>
+  </header>
+
+  @if (error(); as err) {
+    <div class="state-box state-box--error">
+      <p>{{ err }}</p>
+      <button type="button" class="admin-btn" (click)="retry()">Reintentar</button>
+    </div>
+  } @else if (loading()) {
+    <div class="state-box">Cargando fotos…</div>
+  } @else {
+    <section class="admin-card section" aria-label="Subir fotos">
+      <div class="upload-head">
+        <div>
+          <h2 class="sub-title">Subir fotos</h2>
+          <p class="hint">
+            JPG, PNG o WEBP · hasta 10 MB cada una ·
+            {{ imagenes().length }} de {{ maxFotos }} fotos cargadas
+          </p>
+        </div>
+        <label
+          class="admin-btn file-label"
+          [class.file-label--off]="!puedeSubir()"
+        >
+          Elegir archivos
+          <input
+            class="file-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            [disabled]="!puedeSubir()"
+            (change)="onFilesSelected($event)"
+          />
+        </label>
+      </div>
+
+      @if (!puedeSubir()) {
+        <p class="hint hint--alert">Alcanzaste el máximo de 5 fotos.</p>
+      }
+
+      @if (pending().length > 0) {
+        <p class="hint">Estas fotos se agregarán al subirlas:</p>
+        <ul class="pending-list">
+          @for (foto of pending(); track foto.id) {
+            <li class="pending-item">
+              <img [src]="foto.url" alt="Vista previa de {{ foto.file.name }}" />
+              <button
+                type="button"
+                class="pending-item__remove"
+                (click)="removePending($index)"
+                [attr.aria-label]="'Quitar ' + foto.file.name"
+              >
+                ×
+              </button>
+            </li>
+          }
+        </ul>
+        <div class="upload-actions">
+          <button
+            type="button"
+            class="admin-btn admin-btn--solid"
+            (click)="upload()"
+            [disabled]="uploading()"
+          >
+            {{
+              uploading()
+                ? 'Subiendo…'
+                : 'Subir ' + pending().length +
+                  (pending().length === 1 ? ' foto' : ' fotos')
+            }}
+          </button>
+          <button
+            type="button"
+            class="admin-btn admin-btn--ghost"
+            (click)="clearPending()"
+            [disabled]="uploading()"
+          >
+            Descartar
+          </button>
+        </div>
+      }
+    </section>
+
+    <section class="admin-card section" aria-label="Fotos del perfume">
+      <div class="section-head">
+        <h2 class="sub-title">Galería</h2>
+        <span class="hint-inline"
+          >{{ imagenes().length }} / {{ maxFotos }}</span
+        >
+      </div>
+
+      @if (imagenes().length === 0) {
+        <div class="state-box">
+          Este perfume todavía no tiene fotos. Elegí archivos para agregar la
+          primera.
+        </div>
+      } @else {
+        <ul class="gallery">
+          @for (imagen of imagenes(); track imagen.id; let i = $index) {
+            <li
+              class="photo"
+              [class.photo--principal]="imagen.principal"
+            >
+              <img
+                [src]="imagen.url"
+                [alt]="'Foto ' + (i + 1) + ' del perfume'"
+              />
+              <div class="photo__meta">
+                @if (imagen.principal) {
+                  <span class="admin-badge admin-badge--destacado"
+                    >Principal</span
+                  >
+                } @else {
+                  <span class="photo__orden">Foto {{ i + 1 }}</span>
+                }
+              </div>
+              <div class="photo__actions">
+                @if (!imagen.principal) {
+                  <button
+                    type="button"
+                    class="admin-btn admin-btn--small"
+                    (click)="setPrincipal(imagen)"
+                    [disabled]="savingOrder()"
+                  >
+                    Principal
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="admin-btn admin-btn--small"
+                  (click)="move(imagen, -1)"
+                  [disabled]="i === 0 || savingOrder()"
+                  [attr.aria-label]="'Mover la foto ' + (i + 1) + ' a la izquierda'"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  class="admin-btn admin-btn--small"
+                  (click)="move(imagen, 1)"
+                  [disabled]="
+                    i === imagenes().length - 1 || savingOrder()
+                  "
+                  [attr.aria-label]="'Mover la foto ' + (i + 1) + ' a la derecha'"
+                >
+                  →
+                </button>
+                <button
+                  type="button"
+                  class="admin-btn admin-btn--small admin-btn--danger"
+                  (click)="deleteImage(imagen)"
+                  [disabled]="savingOrder()"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>

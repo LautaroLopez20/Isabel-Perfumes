@@ -1,0 +1,78 @@
+<div class="admin-shell">
+  <header class="admin-header">
+    <div class="admin-brand">
+      <span class="admin-brand__name">Isabel Perfumes</span>
+      <span class="admin-brand__section">Panel de administración</span>
+    </div>
+    <div class="admin-header__actions">
+      <span class="admin-username">{{ auth.user()?.username }}</span>
+      <button
+        type="button"
+        class="admin-btn admin-btn--ghost admin-btn--small admin-menu-toggle"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="admin-nav"
+      >
+        {{ menuOpen() ? 'Cerrar' : 'Menú' }}
+      </button>
+      <button
+        type="button"
+        class="admin-btn admin-btn--ghost admin-btn--small"
+        (click)="logout()"
+      >
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+
+  <nav
+    id="admin-nav"
+    class="admin-nav"
+    [class.admin-nav--open]="menuOpen()"
+    aria-label="Navegación del panel"
+  >
+    <a
+      routerLink="/admin/dashboard"
+      routerLinkActive="active"
+      (click)="menuOpen.set(false)"
+      >Dashboard</a
+    >
+    <a
+      routerLink="/admin/perfumes"
+      routerLinkActive="active"
+      (click)="menuOpen.set(false)"
+      >Perfumes</a
+    >
+    <a
+      routerLink="/admin/familias"
+      routerLinkActive="active"
+      (click)="menuOpen.set(false)"
+      >Familias</a
+    >
+    <a
+      routerLink="/admin/configuracion"
+      routerLinkActive="active"
+      (click)="menuOpen.set(false)"
+      >Configuración</a
+    >
+    <a
+      routerLink="/admin/import-export"
+      routerLinkActive="active"
+      (click)="menuOpen.set(false)"
+      >Import / Export</a
+    >
+    <a
+      routerLink="/admin/cuenta"
+      routerLinkActive="active"
+      (click)="menuOpen.set(false)"
+      >Cuenta</a
+    >
+  </nav>
+
+  <main class="admin-content">
+    <router-outlet />
+  </main>
+</div>
+
+<app-toast />
+<app-confirm-dialog />

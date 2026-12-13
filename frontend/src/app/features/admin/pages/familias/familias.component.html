@@ -1,0 +1,163 @@
+<div class="familias">
+  <header class="page-header">
+    <div>
+      <p class="admin-eyebrow">Catálogo</p>
+      <h1 class="admin-section-title">Familias olfativas</h1>
+    </div>
+    <a routerLink="/admin/perfumes" class="admin-btn admin-btn--ghost"
+      >Volver al catálogo</a
+    >
+  </header>
+
+  <section class="admin-card panel" aria-labelledby="familias-create-title">
+    <h2 id="familias-create-title" class="panel__title">
+      Nueva familia olfativa
+    </h2>
+    <p class="panel__hint">
+      Se usa para clasificar los perfumes en el catálogo y en los filtros.
+    </p>
+
+    <form class="create-row" [formGroup]="createForm" (ngSubmit)="create()" novalidate>
+      <div class="create-field">
+        <label class="admin-label" for="familia-nombre">Nombre</label>
+        <input
+          id="familia-nombre"
+          class="admin-input"
+          type="text"
+          formControlName="nombre"
+          placeholder="Ej: Amaderada"
+          autocomplete="off"
+        />
+        @if (
+          createForm.controls.nombre.invalid &&
+          (createForm.controls.nombre.touched || createForm.controls.nombre.dirty)
+        ) {
+          <span class="field-error">Ingresá el nombre de la familia.</span>
+        }
+      </div>
+      <button
+        type="submit"
+        class="admin-btn admin-btn--solid"
+        [disabled]="creating()"
+      >
+        {{ creating() ? 'Guardando…' : 'Agregar familia' }}
+      </button>
+    </form>
+
+    @if (createError(); as err) {
+      <div class="form-alert" role="alert">{{ err }}</div>
+    }
+  </section>
+
+  <section class="admin-card panel" aria-labelledby="familias-list-title">
+    <div class="panel__head">
+      <div>
+        <h2 id="familias-list-title" class="panel__title">
+          Familias cargadas
+        </h2>
+        <p class="panel__hint">
+          {{ familias().length }}
+          {{ familias().length === 1 ? 'familia' : 'familias' }}
+        </p>
+      </div>
+    </div>
+
+    @if (loadError(); as err) {
+      <div class="state-box state-box--error">
+        <p>{{ err }}</p>
+        <button type="button" class="admin-btn" (click)="load()">
+          Reintentar
+        </button>
+      </div>
+    } @else if (loading() && familias().length === 0) {
+      <div class="state-box">Cargando familias…</div>
+    } @else if (familias().length === 0) {
+      <div class="state-box">
+        Todavía no hay familias olfativas. Agregá la primera con el formulario
+        de arriba.
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <p-table [value]="familias()" [loading]="loading()" [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr>
+              <th scope="col">Familia olfativa</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-familia>
+            <tr>
+              <td>
+                @if (editingId() === familia.id) {
+                  <div class="rename-row">
+                    <input
+                      class="admin-input rename-input"
+                      type="text"
+                      [formControl]="renameForm.controls.nombre"
+                      [attr.aria-label]="'Nuevo nombre de ' + familia.nombre"
+                      autocomplete="off"
+                    />
+                    @if (
+                      renameForm.controls.nombre.invalid &&
+                      (renameForm.controls.nombre.touched ||
+                        renameForm.controls.nombre.dirty)
+                    ) {
+                      <span class="field-error"
+                        >Ingresá el nombre de la familia.</span
+                      >
+                    }
+                    @if (renameError(); as err) {
+                      <span class="field-error">{{ err }}</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="familia-name">{{ familia.nombre }}</span>
+                }
+              </td>
+              <td class="cell-actions">
+                <div class="cell-actions__group">
+                  @if (editingId() === familia.id) {
+                    <button
+                      type="button"
+                      class="admin-btn admin-btn--small admin-btn--solid"
+                      (click)="saveRename(familia)"
+                      [disabled]="renaming()"
+                    >
+                      {{ renaming() ? 'Guardando…' : 'Guardar' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="admin-btn admin-btn--small admin-btn--ghost"
+                      (click)="cancelRename()"
+                      [disabled]="renaming()"
+                    >
+                      Cancelar
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="admin-btn admin-btn--small"
+                      (click)="startRename(familia)"
+                      [disabled]="renaming() || editingId() !== null"
+                    >
+                      Renombrar
+                    </button>
+                    <button
+                      type="button"
+                      class="admin-btn admin-btn--small admin-btn--danger"
+                      (click)="remove(familia)"
+                      [disabled]="removing() || editingId() !== null"
+                    >
+                      Eliminar
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    }
+  </section>
+</div>

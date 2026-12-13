@@ -1,0 +1,79 @@
+<section class="hero">
+  <p class="pub-eyebrow">Retiro en persona</p>
+  <h1 class="hero__title">{{ heroTitulo() }}</h1>
+  <p class="hero__lead">{{ heroSubtitulo() }}</p>
+  <div class="hero__actions">
+    <a routerLink="/catalogo" class="pub-btn pub-btn--solid">Ver catálogo</a>
+  </div>
+</section>
+
+<section class="home-section" aria-labelledby="destacados-title">
+  <p class="pub-eyebrow">Selección</p>
+  <h2 id="destacados-title" class="home-section__title">Destacados</h2>
+
+  @if (destacados(); as list) {
+    @if (list.length === 0) {
+      <p class="home-note">
+        Todavía no hay destacados.
+        <a routerLink="/catalogo">Mirá todo el catálogo</a>.
+      </p>
+    } @else {
+      <div class="home__grid">
+        @for (perfume of list; track perfume.id) {
+          <app-perfume-card [perfume]="perfume" />
+        }
+      </div>
+      <div class="home__more">
+        <a routerLink="/catalogo" class="pub-btn">Ver todo el catálogo</a>
+      </div>
+    }
+  } @else if (hasError()) {
+    <p class="home-note" role="status">
+      Error al cargar los destacados. <button type="button" class="pub-btn small" (click)="onRetry()">Reintentar</button>
+    </p>
+  } @else {
+    <p class="home-note" role="status">Cargando destacados…</p>
+  }
+</section>
+
+@if (sobreTexto(); as sobre) {
+  <section class="home-section home-about" aria-labelledby="sobre-title">
+    <p class="pub-eyebrow">La marca</p>
+    <h2 id="sobre-title" class="home-section__title">
+      Sobre Isabel Perfumes
+    </h2>
+    <p class="home-about__text">{{ sobre }}</p>
+  </section>
+}
+
+@if (waLink() || igLink()) {
+  <section class="home-section home-cta" aria-labelledby="cta-title">
+    <p class="pub-eyebrow">Consultas</p>
+    <h2 id="cta-title" class="home-section__title">
+      ¿Buscás un perfume?
+    </h2>
+    <p class="home-cta__lead">
+      Escribinos por WhatsApp o seguilos en Instagram.
+    </p>
+    <div class="home-cta__actions">
+      @if (waLink(); as wa) {
+        <a
+          [href]="wa"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pub-btn pub-btn--solid"
+          >WhatsApp</a
+        >
+      }
+      @if (igLink(); as ig) {
+        <a
+          [href]="ig"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pub-btn"
+          >Instagram</a
+        >
+      }
+    </div>
+  </section>
+}

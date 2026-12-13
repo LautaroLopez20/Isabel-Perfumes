@@ -1,0 +1,50 @@
+@use '../../../../shared/styles/admin' as *;
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.metric-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(43, 39, 35, 0.6);
+}
+
+.metric-value {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 2.75rem;
+  line-height: 1;
+  font-weight: 500;
+}
+
+.metric-card--alert .metric-value {
+  color: #a33b2c;
+}
+
+.metric-hint {
+  font-size: 0.78rem;
+  color: rgba(43, 39, 35, 0.55);
+}
+
+@media (min-width: 48rem) {
+  .metrics {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

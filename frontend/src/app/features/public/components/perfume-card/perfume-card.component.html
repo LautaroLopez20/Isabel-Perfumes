@@ -1,0 +1,44 @@
+<a
+  class="pcard"
+  [class.pcard--agotado]="!perfume().disponible"
+  [routerLink]="['/perfume', perfume().id]"
+>
+  <div class="pcard__media">
+    @if (imagenPrincipal(); as url) {
+      <img
+        class="pcard__img"
+        [src]="url"
+        [alt]="alt()"
+        loading="lazy"
+      />
+    } @else {
+      <div
+        class="pcard__placeholder"
+        role="img"
+        [attr.aria-label]="'Sin foto de ' + perfume().nombre"
+      >
+        <span>Isabel Perfumes</span>
+      </div>
+    }
+
+    @if (badge(); as b) {
+      <span class="pub-badge pcard__badge pub-badge--{{ b.cls }}">{{ b.label }}</span>
+    }
+
+    @if (!perfume().disponible) {
+      <span class="pcard__agotado">Agotado</span>
+    }
+  </div>
+
+  <div class="pcard__body">
+    <p class="pcard__marca">{{ perfume().marca }}</p>
+    <h3 class="pcard__nombre">{{ perfume().nombre }}</h3>
+    <p class="pcard__meta">{{ perfume().presentacionMl }} ml</p>
+    <p class="pcard__precio">
+      @if (enOferta()) {
+        <s class="pcard__precio-old">{{ precioRegular() }}</s>
+      }
+      <span [class.pcard__precio--oferta]="enOferta()">{{ precioVisible() }}</span>
+    </p>
+  </div>
+</a>

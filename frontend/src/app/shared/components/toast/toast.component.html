@@ -1,0 +1,21 @@
+<div class="toast-stack" aria-live="polite">
+  @for (m of toast.items(); track m.id) {
+    <div
+      class="toast"
+      [class.toast--success]="m.severity === 'success'"
+      [class.toast--error]="m.severity === 'error'"
+      [class.toast--info]="m.severity === 'info'"
+      role="status"
+    >
+      <span class="toast__text">{{ m.text }}</span>
+      <button
+        type="button"
+        class="toast__close"
+        (click)="toast.dismiss(m.id)"
+        aria-label="Cerrar aviso"
+      >
+        ×
+      </button>
+    </div>
+  }
+</div>

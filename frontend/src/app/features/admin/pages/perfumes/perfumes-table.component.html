@@ -1,0 +1,227 @@
+<div class="perfumes">
+  <header class="page-header">
+    <div>
+      <p class="admin-eyebrow">Catálogo</p>
+      <h1 class="admin-section-title">Perfumes</h1>
+    </div>
+    <span class="results-count">
+      {{ total() }} {{ total() === 1 ? 'resultado' : 'resultados' }}
+    </span>
+  </header>
+
+  <section class="filters admin-card" aria-label="Filtros del catálogo">
+    <div class="filter filter--search">
+      <label class="admin-label" for="filter-search">Buscar</label>
+      <input
+        id="filter-search"
+        class="admin-input"
+        type="search"
+        placeholder="Nombre o marca…"
+        [value]="search()"
+        (input)="onSearchInput($event)"
+      />
+    </div>
+
+    <div class="filter">
+      <label class="admin-label" for="filter-familia">Familia olfativa</label>
+      <select
+        id="filter-familia"
+        class="admin-select"
+        [ngModel]="familiaId()"
+        (ngModelChange)="onFamiliaChange($event)"
+      >
+        <option [ngValue]="null">Todas las familias</option>
+        @for (f of familias(); track f.id) {
+          <option [ngValue]="f.id">{{ f.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter">
+      <label class="admin-label" for="filter-genero">Género</label>
+      <select
+        id="filter-genero"
+        class="admin-select"
+        [ngModel]="genero()"
+        (ngModelChange)="onGeneroChange($event)"
+      >
+        @for (o of generoOptions; track o.value) {
+          <option [ngValue]="o.value">{{ o.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter">
+      <label class="admin-label" for="filter-stock">Stock</label>
+      <select
+        id="filter-stock"
+        class="admin-select"
+        [ngModel]="stock()"
+        (ngModelChange)="onStockFilterChange($event)"
+      >
+        @for (o of stockOptions; track o.value) {
+          <option [ngValue]="o.value">{{ o.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter">
+      <label class="admin-label" for="filter-foto">Fotos</label>
+      <select
+        id="filter-foto"
+        class="admin-select"
+        [ngModel]="conFoto()"
+        (ngModelChange)="onFotoChange($event)"
+      >
+        @for (o of fotoOptions; track o.value) {
+          <option [ngValue]="o.value">{{ o.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter filter--actions">
+      <button
+        type="button"
+        class="admin-btn admin-btn--ghost"
+        (click)="clearFilters()"
+        [disabled]="!hasActiveFilters()"
+      >
+        Limpiar filtros
+      </button>
+    </div>
+  </section>
+
+  @if (error(); as err) {
+    <div class="state-box state-box--error">
+      <p>{{ err }}</p>
+      <button type="button" class="admin-btn" (click)="load()">Reintentar</button>
+    </div>
+  } @else {
+    <div class="table-wrap admin-card">
+      <p-table [value]="rows()" [loading]="loading()" [rowHover]="true">
+        <ng-template pTemplate="header">
+          <tr>
+            <th scope="col">Perfume</th>
+            <th scope="col">Familia</th>
+            <th scope="col">Género</th>
+            <th scope="col">Precio</th>
+            <th scope="col">Stock</th>
+            <th scope="col">Etiquetas</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-p>
+          <tr>
+            <td>
+              <div class="cell-name">
+                <span class="cell-name__main">{{ p.nombre }}</span>
+                <span class="cell-name__sub"
+                  >{{ p.marca }} · {{ p.presentacionMl }} ml{{
+                    p.concentracion ? ' · ' + p.concentracion : ''
+                  }}</span
+                >
+              </div>
+            </td>
+            <td>{{ p.familiaNombre }}</td>
+            <td>{{ generoLabel(p.genero) }}</td>
+            <td class="cell-price">
+              @if (p.precioOferta != null) {
+                <span class="price-old">{{ formatArs(p.precio) }}</span>
+                <span class="price-offer">{{ formatArs(p.precioOferta) }}</span>
+              } @else {
+                <span>{{ formatArs(p.precio) }}</span>
+              }
+            </td>
+            <td class="cell-stock">
+              <input
+                class="stock-input"
+                type="number"
+                min="0"
+                step="1"
+                [value]="p.stock"
+                (change)="onStockChangeForRow(p, $event)"
+                [attr.aria-label]="'Stock de ' + p.nombre"
+              />
+              @if (p.stock === 0) {
+                <span class="admin-badge admin-badge--agotado">Agotado</span>
+              }
+            </td>
+            <td class="cell-tags">
+              <label class="tag-toggle">
+                <input
+                  type="checkbox"
+                  class="admin-switch"
+                  [ngModel]="p.destacado"
+                  (ngModelChange)="onTagToggle(p, 'destacado', $event)"
+                />
+                <span>Destacado</span>
+              </label>
+              <label class="tag-toggle">
+                <input
+                  type="checkbox"
+                  class="admin-switch"
+                  [ngModel]="p.nuevo"
+                  (ngModelChange)="onTagToggle(p, 'nuevo', $event)"
+                />
+                <span>Nuevo</span>
+              </label>
+            </td>
+            <td class="cell-actions">
+              <div class="cell-actions__group">
+                <a
+                  class="admin-btn admin-btn--small"
+                  [routerLink]="['/admin/perfumes', p.id, 'editar']"
+                  >Editar</a
+                >
+                <a
+                  class="admin-btn admin-btn--small admin-btn--ghost"
+                  [routerLink]="['/admin/perfumes', p.id, 'fotos']"
+                  >Fotos</a
+                >
+                <button
+                  type="button"
+                  class="admin-btn admin-btn--small admin-btn--danger"
+                  (click)="deletePerfume(p)"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="7" class="empty-cell">
+              No hay perfumes que coincidan con los filtros.
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <nav class="pager" aria-label="Paginación">
+      <span class="pager__range">{{ rangeLabel() }}</span>
+      <div class="pager__controls">
+        <button
+          type="button"
+          class="admin-btn admin-btn--small"
+          (click)="prevPage()"
+          [disabled]="page() === 0"
+        >
+          Anterior
+        </button>
+        <span class="pager__page">{{ pageLabel() }}</span>
+        <button
+          type="button"
+          class="admin-btn admin-btn--small"
+          (click)="nextPage()"
+          [disabled]="page() + 1 >= totalPages()"
+        >
+          Siguiente
+        </button>
+      </div>
+    </nav>
+  }
+</div>

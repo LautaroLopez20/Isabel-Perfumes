@@ -1,0 +1,269 @@
+<div class="perfume-form">
+  <header class="page-header">
+    <div>
+      <p class="admin-eyebrow">Catálogo</p>
+      <h1 class="admin-section-title">
+        {{ isEdit ? 'Editar perfume' : 'Nuevo perfume' }}
+      </h1>
+    </div>
+    <a routerLink="/admin/perfumes" class="admin-btn admin-btn--ghost"
+      >Volver al listado</a
+    >
+  </header>
+
+  @if (loadError(); as err) {
+    <div class="state-box state-box--error">
+      <p>{{ err }}</p>
+      <a routerLink="/admin/perfumes" class="admin-btn">Volver al listado</a>
+    </div>
+  } @else if (isEdit && loadingData()) {
+    <div class="state-box">Cargando perfume…</div>
+  } @else {
+    <form
+      class="form-card admin-card"
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      novalidate
+    >
+      <div class="form-grid">
+        <div class="admin-field">
+          <label class="admin-label" for="pf-nombre">Nombre *</label>
+          <input
+            id="pf-nombre"
+            class="admin-input"
+            type="text"
+            formControlName="nombre"
+            placeholder="Ej: Good Girl"
+            autocomplete="off"
+          />
+          @if (errorMessage('nombre'); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-label" for="pf-marca">Marca *</label>
+          <input
+            id="pf-marca"
+            class="admin-input"
+            type="text"
+            formControlName="marca"
+            placeholder="Ej: Carolina Herrera"
+            autocomplete="off"
+          />
+          @if (errorMessage('marca'); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="admin-field field--full">
+          <span class="admin-label">Réplica</span>
+          <label class="form-toggle">
+            <input type="checkbox" class="admin-switch" formControlName="replica" />
+            <span>Es una réplica (la marca es la del perfume original)</span>
+          </label>
+        </div>
+
+        <div class="admin-field field--full">
+          <label class="admin-label" for="pf-descripcion">Descripción</label>
+          <textarea
+            id="pf-descripcion"
+            class="admin-input admin-textarea"
+            rows="4"
+            formControlName="descripcion"
+            placeholder="Notas, características, para quién va…"
+          ></textarea>
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-label" for="pf-familia">Familia olfativa *</label>
+          <select
+            id="pf-familia"
+            class="admin-select"
+            formControlName="familiaId"
+          >
+            <option [ngValue]="null" disabled>Seleccioná una familia…</option>
+            @for (f of familias(); track f.id) {
+              <option [ngValue]="f.id">{{ f.nombre }}</option>
+            }
+          </select>
+          @if (errorMessage('familiaId'); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-label" for="pf-genero">Género *</label>
+          <select
+            id="pf-genero"
+            class="admin-select"
+            formControlName="genero"
+          >
+            <option [ngValue]="null" disabled>Seleccioná…</option>
+            @for (o of generoOptions; track o.value) {
+              <option [ngValue]="o.value">{{ o.label }}</option>
+            }
+          </select>
+          @if (errorMessage('genero'); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-label" for="pf-ml">Presentación (ml) *</label>
+          <input
+            id="pf-ml"
+            class="admin-input"
+            type="number"
+            min="1"
+            step="1"
+            inputmode="numeric"
+            formControlName="presentacionMl"
+            placeholder="Ej: 100"
+          />
+          @if (errorMessage('presentacionMl'); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-label" for="pf-concentracion"
+            >Concentración</label
+          >
+          <select
+            id="pf-concentracion"
+            class="admin-select"
+            formControlName="concentracion"
+          >
+            @for (o of concentracionOptions; track o.value) {
+              <option [ngValue]="o.value">{{ o.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-label" for="pf-precio">Precio en ARS *</label>
+          <input
+            id="pf-precio"
+            class="admin-input"
+            type="number"
+            min="0"
+            step="any"
+            inputmode="decimal"
+            formControlName="precio"
+            placeholder="Ej: 15000"
+          />
+          @if (errorMessage('precio'); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          } @else if (precioHint(); as hint) {
+            <span class="field-hint">{{ hint }}</span>
+          }
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-label" for="pf-oferta"
+            >Precio de oferta (opcional)</label
+          >
+          <input
+            id="pf-oferta"
+            class="admin-input"
+            type="number"
+            min="0"
+            step="any"
+            inputmode="decimal"
+            formControlName="precioOferta"
+            placeholder="Sin oferta"
+          />
+          @if (errorMessage('precioOferta'); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          } @else if (ofertaError(); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-label" for="pf-stock">Stock *</label>
+          <input
+            id="pf-stock"
+            class="admin-input"
+            type="number"
+            min="0"
+            step="1"
+            inputmode="numeric"
+            formControlName="stock"
+            placeholder="Ej: 5"
+          />
+          @if (errorMessage('stock'); as msg) {
+            <span class="field-error">{{ msg }}</span>
+          }
+        </div>
+
+        <div class="admin-field field--full">
+          <label class="admin-label" for="pf-piramide"
+            >Pirámide olfativa</label
+          >
+          <textarea
+            id="pf-piramide"
+            class="admin-input admin-textarea"
+            rows="3"
+            formControlName="piramideOlfativa"
+            placeholder="Salida: bergamota, pimienta… Corazón: jazmín… Fondo: sándalo…"
+          ></textarea>
+        </div>
+
+        <div class="admin-field field--full">
+          <span class="admin-label">Etiquetas</span>
+          <div class="toggle-row">
+            <label class="form-toggle">
+              <input
+                type="checkbox"
+                class="admin-switch"
+                formControlName="destacado"
+              />
+              <span>Destacado</span>
+            </label>
+            <label class="form-toggle">
+              <input
+                type="checkbox"
+                class="admin-switch"
+                formControlName="nuevo"
+              />
+              <span>Nuevo</span>
+            </label>
+          </div>
+          <span class="field-hint"
+            >Los destacados aparecen en la home (máximo 8).</span
+          >
+        </div>
+      </div>
+
+      @if (serverError(); as err) {
+        <div class="form-alert" role="alert">{{ err }}</div>
+      }
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="admin-btn admin-btn--ghost"
+          (click)="cancel()"
+          [disabled]="saving()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="admin-btn admin-btn--solid"
+          [disabled]="saving() || loadingFamilias()"
+        >
+          {{
+            saving()
+              ? 'Guardando…'
+              : isEdit
+                ? 'Guardar cambios'
+                : 'Crear perfume'
+          }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

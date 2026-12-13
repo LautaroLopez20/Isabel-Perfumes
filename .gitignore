@@ -1,0 +1,13 @@
+# Variables de entorno
+.env
+
+# Builds
+target/
+node_modules/
+dist/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp

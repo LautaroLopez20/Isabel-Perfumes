@@ -1,0 +1,141 @@
+<section class="detail">
+  <a routerLink="/catalogo" class="detail__volver">Volver al catálogo</a>
+
+  @if (state() === 'loading') {
+    <div class="pub-state" role="status">Cargando ficha…</div>
+  } @else if (state() === 'not-found') {
+    <div class="pub-state" role="alert">
+      <p>No encontramos el perfume solicitado.</p>
+      <a routerLink="/catalogo" class="pub-btn">Volver al catálogo</a>
+    </div>
+  } @else if (state() === 'error') {
+    <div class="pub-state pub-state--error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="pub-btn" (click)="retry()">Reintentar</button>
+    </div>
+  }
+
+  @if (perfume(); as p) {
+    <header class="detail__header">
+      <p class="pub-eyebrow">Ficha</p>
+      <h1 class="detail__nombre">{{ p.nombre }}</h1>
+      <p class="detail__marca">{{ p.marca }}</p>
+      <div class="detail__badges">
+        @if (p.replica) {
+          <span class="pub-badge detail__badge-replica">Réplica</span>
+        }
+        @if (badge(); as b) {
+          <span class="pub-badge pub-badge--{{ b.cls }}">{{ b.label }}</span>
+        }
+      </div>
+    </header>
+
+    <div class="detail__layout">
+      <div class="detail__galeria">
+        @if (selectedImagen(); as imagen) {
+          <img
+            class="detail__imagen"
+            [src]="imagen.url"
+            [alt]="mainImageAlt()"
+          />
+        } @else {
+          <div
+            class="detail__placeholder"
+            role="img"
+            [attr.aria-label]="'Sin foto de ' + p.nombre"
+          >
+            <span>Isabel Perfumes</span>
+          </div>
+        }
+
+        @if (thumbnails().length > 0) {
+          <div class="detail__miniaturas">
+            @for (imagen of thumbnails(); track imagen.url; let i = $index) {
+              <button
+                type="button"
+                class="detail__miniatura"
+                [class.detail__miniatura--activa]="selectedImagen()?.url === imagen.url"
+                (click)="selectImageIndex(i)"
+                [attr.aria-label]="'Ver la foto ' + (i + 1)"
+                [attr.aria-pressed]="selectedImagen()?.url === imagen.url ? 'true' : 'false'"
+              >
+                <img [src]="imagen.url" [alt]="miniAlt(i)" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="detail__info">
+        <ul class="detail__meta">
+          @if (p.familia) {
+            <li>
+              <span>Familia</span>
+              <strong>{{ p.familia.nombre }}</strong>
+            </li>
+          }
+          <li>
+            <span>Género</span>
+            <strong>{{ generoLabel(p.genero) }}</strong>
+          </li>
+          <li>
+            <span>Presentación</span>
+            <strong>{{ p.presentacionMl }} ml</strong>
+          </li>
+          @if (p.concentracion) {
+            <li>
+              <span>Concentración</span>
+              <strong>{{ concentracionLabel(p.concentracion) }}</strong>
+            </li>
+          }
+        </ul>
+
+        <p class="detail__precio">
+          @if (p.precioOferta != null) {
+            <s class="detail__precio-original">{{ precioRegular() }}</s>
+          }
+          <span [class.detail__precio-oferta]="p.precioOferta != null">{{ precioVisible() }}</span>
+        </p>
+
+        <p class="detail__estado" [class.detail__estado--agotado]="!p.disponible">
+          {{ estado() }}
+        </p>
+
+        @if (p.descripcion) {
+          <section class="detail__bloque">
+            <h2 class="detail__bloque-titulo">Descripción</h2>
+            <p class="detail__texto">{{ p.descripcion }}</p>
+          </section>
+        }
+
+        @if (p.piramideOlfatica) {
+          <section class="detail__bloque">
+            <h2 class="detail__bloque-titulo">Pirámide olfativa</h2>
+            <p class="detail__texto">{{ p.piramideOlfatica }}</p>
+          </section>
+        }
+
+        <div class="detail__acciones">
+          @if (p.disponible) {
+            @if (waHref(); as wa) {
+              <a
+                [href]="wa"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pub-btn pub-btn--solid"
+              >WhatsApp</a>
+            }
+            @if (igLink(); as ig) {
+              <a
+                [href]="ig"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pub-btn"
+              >Instagram</a>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  }
+</section>

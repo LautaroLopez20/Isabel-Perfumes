@@ -1,0 +1,168 @@
+<div class="configuracion">
+  <header class="page-header">
+    <div>
+      <p class="admin-eyebrow">Panel</p>
+      <h1 class="admin-section-title">Configuración global</h1>
+    </div>
+    <a routerLink="/admin/dashboard" class="admin-btn admin-btn--ghost"
+      >Volver al dashboard</a
+    >
+  </header>
+
+  @if (loadError(); as err) {
+    <div class="state-box state-box--error">
+      <p>{{ err }}</p>
+      <button type="button" class="admin-btn" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (loading()) {
+    <div class="state-box">Cargando configuración…</div>
+  } @else {
+    <form
+      class="form-card admin-card"
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      novalidate
+    >
+      <p class="form-note">
+        Estos datos se muestran en el sitio público (contacto, retiro y textos
+        del inicio). <strong>Si dejás un campo vacío, se borra lo que tenía
+        cargado</strong>: si querés conservar el valor actual, no lo dejes en
+        blanco.
+      </p>
+
+      <fieldset class="form-section">
+        <legend class="form-section__legend">Contacto y retiro</legend>
+
+        <div class="form-grid">
+          <div class="admin-field">
+            <label class="admin-label" for="cfg-whatsapp">WhatsApp</label>
+            <input
+              id="cfg-whatsapp"
+              class="admin-input"
+              type="text"
+              formControlName="whatsapp"
+              placeholder="Ej: 54 9 11 5555-5555"
+              autocomplete="off"
+            />
+            <span class="field-hint"
+              >Número con código de país, solo dígitos y espacios.</span
+            >
+          </div>
+
+          <div class="admin-field">
+            <label class="admin-label" for="cfg-instagram">Instagram</label>
+            <input
+              id="cfg-instagram"
+              class="admin-input"
+              type="text"
+              formControlName="instagram"
+              placeholder="Ej: isabel.perfumes"
+              autocomplete="off"
+            />
+            <span class="field-hint">Usuario sin la arroba (@).</span>
+          </div>
+
+          <div class="admin-field">
+            <label class="admin-label" for="cfg-direccion">Dirección</label>
+            <input
+              id="cfg-direccion"
+              class="admin-input"
+              type="text"
+              formControlName="direccion"
+              placeholder="Ej: Av. Principal 123, CABA"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="admin-field">
+            <label class="admin-label" for="cfg-horarios">Horarios</label>
+            <input
+              id="cfg-horarios"
+              class="admin-input"
+              type="text"
+              formControlName="horarios"
+              placeholder="Ej: Lunes a viernes de 10 a 18 h"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="admin-field field--full">
+            <label class="admin-label" for="cfg-retiro">Texto de retiro</label>
+            <textarea
+              id="cfg-retiro"
+              class="admin-input admin-textarea"
+              rows="3"
+              formControlName="textoRetiro"
+              placeholder="Ej: El retiro es en persona. Coordiná el día por WhatsApp."
+            ></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-section">
+        <legend class="form-section__legend">Textos del inicio</legend>
+
+        <div class="form-grid">
+          <div class="admin-field">
+            <label class="admin-label" for="cfg-hero-titulo">Título</label>
+            <input
+              id="cfg-hero-titulo"
+              class="admin-input"
+              type="text"
+              formControlName="heroTitulo"
+              placeholder="Ej: Perfumes que dejan huella"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="admin-field">
+            <label class="admin-label" for="cfg-hero-subtitulo"
+              >Subtítulo</label
+            >
+            <input
+              id="cfg-hero-subtitulo"
+              class="admin-input"
+              type="text"
+              formControlName="heroSubtitulo"
+              placeholder="Ej: Réplicas y originales con retiro en persona"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="admin-field field--full">
+            <label class="admin-label" for="cfg-sobre">Sobre Isabel Perfumes</label>
+            <textarea
+              id="cfg-sobre"
+              class="admin-input admin-textarea"
+              rows="4"
+              formControlName="sobreTexto"
+              placeholder="Breve presentación de la perfumería…"
+            ></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      @if (serverError(); as err) {
+        <div class="form-alert" role="alert">{{ err }}</div>
+      }
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="admin-btn admin-btn--ghost"
+          (click)="discardChanges()"
+          [disabled]="saving()"
+        >
+          Descartar cambios
+        </button>
+        <button
+          type="submit"
+          class="admin-btn admin-btn--solid"
+          [disabled]="saving()"
+        >
+          {{ saving() ? 'Guardando…' : 'Guardar configuración' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

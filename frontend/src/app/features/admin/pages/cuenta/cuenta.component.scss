@@ -1,0 +1,48 @@
+@use '../../../../shared/styles/admin' as *;
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.form-card {
+  max-width: 32rem;
+}
+
+.form-title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.form-hint {
+  margin: 0 0 1.25rem;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: rgba(43, 39, 35, 0.65);
+}
+
+.form-alert {
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #a33b2c;
+  background: rgba(163, 59, 44, 0.08);
+  border: 1px solid rgba(163, 59, 44, 0.4);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-arena);
+}

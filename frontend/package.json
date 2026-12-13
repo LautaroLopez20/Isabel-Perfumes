@@ -1,0 +1,42 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "description": "Isabel Perfumes - catalogo digital",
+  "private": true,
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build",
+    "test": "ng test",
+    "test:ci": "ng test --watch=false",
+    "watch": "ng build --watch"
+  },
+  "dependencies": {
+    "@angular/animations": "20.3.36",
+    "@angular/cdk": "^20.0.0",
+    "@angular/common": "20.3.36",
+    "@angular/compiler": "20.3.36",
+    "@angular/core": "20.3.36",
+    "@angular/forms": "20.3.36",
+    "@angular/platform-browser": "20.3.36",
+    "@angular/router": "20.3.36",
+    "@primeuix/themes": "*",
+    "primeng": "^20.0.0",
+    "primeicons": "^7.0.0",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.0.0",
+    "zone.js": "^0.15.1"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^20.0.0",
+    "@angular/cli": "^20.0.0",
+    "@angular/build": "^20.0.0",
+    "@angular/compiler-cli": "20.3.36",
+    "autoprefixer": "^10.4.0",
+    "jsdom": "^24.0.0",
+    "postcss": "^8.4.0",
+    "tailwindcss": "^3.4.0",
+    "typescript": "~5.8.0",
+    "vitest": "^3.1.1",
+    "@vitest/coverage-v8": "^3.1.1"
+  }
+}

@@ -1,0 +1,202 @@
+<div class="import-export">
+  <header class="page-header">
+    <div>
+      <p class="admin-eyebrow">Catálogo</p>
+      <h1 class="admin-section-title">Importar y exportar</h1>
+    </div>
+    <a routerLink="/admin/perfumes" class="admin-btn admin-btn--ghost"
+      >Volver al catálogo</a
+    >
+  </header>
+
+  <section class="admin-card panel" aria-labelledby="ie-import-title">
+    <div class="panel__head">
+      <div class="panel__intro">
+        <h2 id="ie-import-title" class="panel__title">Importar</h2>
+        <p class="panel__hint">
+          Elegí un archivo JSON o CSV. Primero se muestra una vista previa y
+          nada se guarda hasta que confirmes. Las imágenes nunca se importan.
+        </p>
+      </div>
+      <label class="admin-btn file-picker">
+        Elegir archivo
+        <input
+          class="file-picker__input"
+          type="file"
+          accept=".json,.csv,application/json,text/csv"
+          (change)="onFileSelected($event)"
+        />
+      </label>
+    </div>
+
+    @if (file(); as selectedFile) {
+      <p class="file-name">
+        Archivo seleccionado:
+        <strong>{{ selectedFile.name }}</strong>
+        <span class="file-name__size">({{ fileSizeLabel(selectedFile) }})</span>
+      </p>
+    }
+
+    @if (previewError(); as err) {
+      <div class="state-box state-box--error" role="alert">
+        <p>{{ err }}</p>
+      </div>
+    }
+
+    @if (previewing()) {
+      <div class="state-box">Procesando el archivo…</div>
+    } @else if (rows().length > 0) {
+      <div class="counters" role="status">
+        <span class="counter counter--crear">
+          {{ counts().crear }} {{ counts().crear === 1 ? 'fila para crear' : 'filas para crear' }}
+        </span>
+        <span class="counter counter--actualizar">
+          {{ counts().actualizar }}
+          {{ counts().actualizar === 1 ? 'fila para actualizar' : 'filas para actualizar' }}
+        </span>
+        <span class="counter counter--error">
+          {{ counts().error }} {{ counts().error === 1 ? 'fila con error' : 'filas con error' }}
+        </span>
+      </div>
+
+      @if (commitResult(); as result) {
+        <div class="commit-summary" role="status">
+          <p class="commit-summary__title">Importación confirmada</p>
+          <p class="commit-summary__totals">
+            {{ result.creados }}
+            {{ result.creados === 1 ? 'perfume creado' : 'perfumes creados' }}
+            ·
+            {{ result.actualizados }}
+            {{ result.actualizados === 1 ? 'actualizado' : 'actualizados' }}
+          </p>
+          @if (result.errores.length > 0) {
+            <p class="commit-summary__errors">
+              {{ result.errores.length }}
+              {{
+                result.errores.length === 1
+                  ? 'fila no se importó'
+                  : 'filas no se importaron'
+              }}:
+            </p>
+            <ul class="commit-summary__list">
+              @for (error of result.errores; track error.fila) {
+                <li><strong>Fila {{ error.fila }}</strong> — {{ error.mensaje }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="commit-summary__ok">
+              Todas las filas válidas se importaron sin errores.
+            </p>
+          }
+        </div>
+      }
+
+      <div class="table-wrap">
+        <p-table [value]="rows()" [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr>
+              <th scope="col">Fila</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Mensaje</th>
+              <th scope="col">Datos clave</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-row>
+            <tr>
+              <td class="cell-fila">{{ row.fila }}</td>
+              <td>
+                <span
+                  [class]="'estado-badge estado-badge--' + row.estado.toLowerCase()"
+                  >{{ row.estado }}</span
+                >
+              </td>
+              <td class="cell-mensaje">{{ row.mensaje }}</td>
+              <td>
+                <div class="cell-data">
+                  <span class="cell-data__name"
+                    >{{ row.datos.nombre ?? '—' }}</span
+                  >
+                  <span class="cell-data__sub">
+                    {{ row.datos.marca ?? '—' }}
+                    ·
+                    {{
+                      row.datos.presentacionMl != null
+                        ? row.datos.presentacionMl + ' ml'
+                        : '— ml'
+                    }}
+                    @if (row.datos.precio != null) {
+                      · {{ formatArs(row.datos.precio) }}
+                    }
+                    · Stock: {{ row.datos.stock ?? '—' }}
+                    · {{ row.datos.familia ?? 'Sin familia' }}
+                  </span>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="4" class="empty-cell">
+                El archivo no contiene filas.
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <div class="panel__actions">
+        <button
+          type="button"
+          class="admin-btn admin-btn--solid"
+          (click)="confirmImport()"
+          [disabled]="!canCommit() || committing()"
+        >
+          {{ committing() ? 'Importando…' : 'Confirmar importación' }}
+        </button>
+        @if (!canCommit()) {
+          <span class="panel__hint"
+            >No hay filas válidas para importar.</span
+          >
+        }
+      </div>
+    } @else if (file()) {
+      <div class="state-box">El archivo no contiene filas.</div>
+    } @else {
+      <div class="state-box">
+        Todavía no se seleccionó ningún archivo. Elegí un JSON o CSV para ver
+        la vista previa.
+      </div>
+    }
+  </section>
+
+  <section class="admin-card panel" aria-labelledby="ie-export-title">
+    <div class="panel__intro">
+      <h2 id="ie-export-title" class="panel__title">Exportar</h2>
+      <p class="panel__hint">
+        Descargá el catálogo completo para respaldarlo o editarlo fuera del
+        panel. El export incluye las fotos como referencia; la importación
+        nunca las procesa.
+      </p>
+    </div>
+    <div class="panel__actions">
+      <button
+        type="button"
+        class="admin-btn"
+        (click)="exportCatalog('json')"
+        [disabled]="exporting() !== null"
+      >
+        {{ exporting() === 'json' ? 'Preparando…' : 'Exportar JSON' }}
+      </button>
+      <button
+        type="button"
+        class="admin-btn"
+        (click)="exportCatalog('csv')"
+        [disabled]="exporting() !== null"
+      >
+        {{ exporting() === 'csv' ? 'Preparando…' : 'Exportar CSV' }}
+      </button>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,160 @@
+<section class="catalog">
+  <header class="catalog__header">
+    <p class="pub-eyebrow">Catálogo</p>
+    <h1 class="catalog__title">Perfumes</h1>
+    <p class="catalog__lead">
+      Filtros por familia, género y marca. Cada presentación es un perfume
+      distinto, con su propio precio y stock.
+    </p>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filtros del catálogo">
+    <div class="filters__row">
+      <label class="filters__field filters__field--grow" for="catalog-search">
+        <span class="filters__label">Buscar</span>
+        <input
+          id="catalog-search"
+          class="filters__input"
+          type="search"
+          placeholder="Buscar por nombre…"
+          autocomplete="off"
+          [value]="filters().search ?? ''"
+          (input)="onSearchInput($event)"
+        />
+      </label>
+    </div>
+
+    <div class="filters__row">
+      <label class="filters__field" for="catalog-familia">
+        <span class="filters__label">Familia</span>
+        <select
+          id="catalog-familia"
+          class="filters__select"
+          (change)="onFamiliaChange($event)"
+        >
+          <option value="">Todas</option>
+          @for (familia of familias(); track familia.id) {
+            <option
+              [value]="familia.id"
+              [selected]="filters().familiaId === familia.id"
+            >
+              {{ familia.nombre }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="filters__field" for="catalog-genero">
+        <span class="filters__label">Género</span>
+        <select
+          id="catalog-genero"
+          class="filters__select"
+          (change)="onGeneroChange($event)"
+        >
+          <option value="">Todos</option>
+          @for (genero of generos; track genero) {
+            <option [value]="genero" [selected]="filters().genero === genero">
+              {{ generoLabel(genero) }}
+            </option>
+          }
+        </select>
+      </label>
+
+      <label class="filters__field" for="catalog-marca">
+        <span class="filters__label">Marca</span>
+        <select
+          id="catalog-marca"
+          class="filters__select"
+          (change)="onMarcaChange($event)"
+        >
+          <option value="">Todas</option>
+          @for (marca of marcas(); track marca) {
+            <option [value]="marca" [selected]="filters().marca === marca">
+              {{ marca }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <div class="filters__row filters__row--checks">
+      <label class="filters__check">
+        <input
+          type="checkbox"
+          [checked]="!!filters().disponible"
+          (change)="onDisponibleChange($event)"
+        />
+        Disponible
+      </label>
+      <label class="filters__check">
+        <input
+          type="checkbox"
+          [checked]="!!filters().oferta"
+          (change)="onOfertaChange($event)"
+        />
+        En oferta
+      </label>
+      <label class="filters__check">
+        <input
+          type="checkbox"
+          [checked]="!!filters().replica"
+          (change)="onReplicaChange($event)"
+        />
+        Réplica
+      </label>
+      <button type="button" class="filters__clear" (click)="clearFilters()">
+        Limpiar filtros
+      </button>
+    </div>
+  </div>
+
+  @if (perfumes().length === 0) {
+    @if (error(); as errMsg) {
+      <div class="pub-state pub-state--error" role="alert">
+        <p>{{ errMsg }}</p>
+        <button type="button" class="pub-btn" (click)="retry()">
+          Reintentar
+        </button>
+      </div>
+    } @else if (loading()) {
+      <div class="pub-state" role="status">Cargando perfumes…</div>
+    } @else {
+      <div class="pub-state">
+        <p>No encontramos perfumes con esos filtros.</p>
+        <button type="button" class="pub-btn" (click)="clearFilters()">
+          Limpiar filtros
+        </button>
+      </div>
+    }
+  } @else {
+    <p class="catalog__count">
+      Mostrando {{ perfumes().length }} de {{ totalElements() }} perfumes
+    </p>
+
+    <div class="catalog__grid">
+      @for (perfume of perfumes(); track perfume.id) {
+        <app-perfume-card [perfume]="perfume" />
+      }
+    </div>
+
+    @if (error(); as errMsg) {
+      <p class="catalog__inline-error" role="alert">
+        <span>{{ errMsg }}</span>
+        <button type="button" class="catalog__retry" (click)="retry()">
+          Reintentar
+        </button>
+      </p>
+    } @else if (hasMore()) {
+      <div class="catalog__more">
+        <button
+          type="button"
+          class="pub-btn"
+          [disabled]="loadingMore()"
+          (click)="loadMore()"
+        >
+          {{ loadingMore() ? 'Cargando…' : 'Cargar más' }}
+        </button>
+      </div>
+    }
+  }
+</section>

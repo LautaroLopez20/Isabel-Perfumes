@@ -1,0 +1,17 @@
+Isabel Perfumes Fase 1 - Tests de Integración Fixes completados
+
+ARCHIVOS MODIFICADOS (3):
+1. AbstractIntegrationTest.java - @Container added, ServiceConnection import fixed, BeforeEach import removed
+2. ContextLoadsIntegrationTest.java - flyway.load() removed, @Autowired Flyway, extends AbstractIntegrationTest, clean imports
+3. application-test.yml - spring.datasource block removed (conflicts with @ServiceConnection)
+
+PROBLEMAS SOLUCIONADOS:
+- Import ServiceConnection org.testcontainers.spring.context.service -> org.springframework.boot.testcontainers.service.connection.ServiceConnection
+- @Container annotation added to postgres field
+- Manual Flyway APIs (new Flyway, setDataSource, load) removed - usando bean Spring Boot
+- @BeforeEach con TestContext removido - inyeccion via @Autowired
+- Datasource local removido para que @ServiceConnection del container gane
+
+PROXIMOS PASOS:
+- Ejecutar: mvn test-compile -DskipTests (workdir backend/)
+- Si Docker: mvn test -Dtest=ContextLoadsIntegrationTest

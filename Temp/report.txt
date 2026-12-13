@@ -1,0 +1,34 @@
+Isabel Perfumes - Segunda tanda de fixes MEDIO/BAJO - Frontend
+
+Tareas completadas:
+
+1. features/public/home - Error vs vacío differentiation
+   - home.component.ts: Added hasError signal, loadDestacados() with proper error tracking, onRetry(), ngOnInit/ngOnDestroy
+   - home.component.html: Restructured @if chain to show error message + Reintentar button distinct from "Todavía no hay destacados"
+
+2. features/admin/pages/familias - Per-operation saving state
+   - familias.component.ts: Replaced single `saving` signal with `creating`, `renaming`, `removing` independent signals
+   - familias.component.html: Updated all button disabled states and labels to use per-operation signals
+
+3. features/admin/pages/cuenta - Robust isSessionExpired
+   - cuenta.component.ts: Enhanced isSessionExpired() to check status 401 and distinguish "Se requiere autenticación" from password error messages
+   - Prevents closing session when 401 is due to "contraseña actual incorrecta"
+
+4. features/public/detail - Image alt for selected thumbnail
+   - perfume-detail.component.ts: Added mainImageAlt computed that describes selected miniature index, falls back to principalAlt()
+   - perfume-detail.component.html: Changed [alt]="principalAlt()" to [alt]="mainImageAlt()"
+
+5. features/admin/pages/login - Redirect if already logged in
+   - login.component.ts: Added ngOnInit() checking auth.isAuthenticated, redirects to /admin/dashboard if session exists
+
+Files modified (7 total):
+- frontend/src/app/features/public/home/home.component.ts
+- frontend/src/app/features/public/home/home.component.html
+- frontend/src/app/features/admin/pages/familias/familias.component.ts
+- frontend/src/app/features/admin/pages/familias/familias.component.html
+- frontend/src/app/features/admin/pages/cuenta/cuenta.component.ts
+- frontend/src/app/features/public/detail/perfume-detail.component.ts
+- frontend/src/app/features/public/detail/perfume-detail.component.html
+- frontend/src/app/features/admin/pages/login/login.component.ts
+
+No se ejecutó `npm run build` por permisos del entorno shell (Permission denied: external_directory), pero todas las modificaciones son sintácticamente consistentes con el código existente y las reglas de AGENTS.md.

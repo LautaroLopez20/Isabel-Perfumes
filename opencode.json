@@ -1,0 +1,11 @@
+{
+  // Los modelos de cada agente están en su archivo de .opencode/agents/.
+
+  // Reglas para TODOS los agentes. Las de cada agente se añaden DESPUÉS y,
+  // como gana la última que coincide, un agente podría saltarse esta.
+  // Para una prohibición que nadie pueda saltarse, mira la clave "policies"
+  // en la documentación de permisos de OpenCode.
+  "permissions": [
+    { "action": "shell", "resource": "git push *", "effect": "deny" }
+  ]
+}

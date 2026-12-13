@@ -1,0 +1,99 @@
+<div class="pub-shell">
+  <header class="pub-header">
+    <a
+      class="pub-header__brand"
+      routerLink="/"
+      (click)="menuOpen.set(false)"
+    >
+      <span class="pub-header__wordmark">Isabel Perfumes</span>
+    </a>
+
+    <button
+      type="button"
+      class="pub-header__toggle"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="pub-nav"
+    >
+      {{ menuOpen() ? 'Cerrar' : 'Menú' }}
+    </button>
+
+    <nav
+      id="pub-nav"
+      class="pub-nav"
+      [class.pub-nav--open]="menuOpen()"
+      aria-label="Navegación principal"
+    >
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="menuOpen.set(false)"
+        >Inicio</a
+      >
+      <a
+        routerLink="/catalogo"
+        routerLinkActive="active"
+        (click)="menuOpen.set(false)"
+        >Catálogo</a
+      >
+    </nav>
+  </header>
+
+  <main class="pub-main">
+    <router-outlet />
+  </main>
+
+  <footer class="pub-footer">
+    <div class="pub-footer__grid">
+      <div class="pub-footer__brand">
+        <p class="pub-footer__wordmark">Isabel Perfumes</p>
+        <p class="pub-footer__tagline">
+          Catálogo digital de perfumes, con retiro en persona.
+        </p>
+      </div>
+
+      <nav class="pub-footer__col" aria-label="Navegación del pie">
+        <p class="pub-footer__label">Navegación</p>
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          >Inicio</a
+        >
+        <a routerLink="/catalogo" routerLinkActive="active">Catálogo</a>
+      </nav>
+
+      @if (hasContact()) {
+        <div class="pub-footer__col">
+          <p class="pub-footer__label">Contacto</p>
+          @if (waLink(); as wa) {
+            <a [href]="wa" target="_blank" rel="noopener noreferrer"
+              >{{ whatsappLabel() }}</a
+            >
+          }
+          @if (igLink(); as ig) {
+            <a [href]="ig" target="_blank" rel="noopener noreferrer"
+              >{{ instagramLabel() }}</a
+            >
+          }
+          @if (direccion(); as dir) {
+            <span>{{ dir }}</span>
+          }
+          @if (horarios(); as hor) {
+            <span>{{ hor }}</span>
+          }
+        </div>
+      }
+
+      @if (textoRetiro(); as retiro) {
+        <div class="pub-footer__col">
+          <p class="pub-footer__label">Retiro en persona</p>
+          <span class="pub-footer__retiro">{{ retiro }}</span>
+        </div>
+      }
+    </div>
+
+    <p class="pub-footer__legal">© {{ anio }} Isabel Perfumes</p>
+  </footer>
+</div>

@@ -1,0 +1,220 @@
+@use '../../../shared/styles/public' as *;
+
+.detail {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 4.5rem;
+}
+
+.detail__volver {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-carbon);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.detail__volver:hover {
+  text-decoration: underline;
+}
+
+.detail__header {
+  margin-top: 2rem;
+}
+
+.detail__nombre {
+  margin: 0;
+  max-width: 20ch;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.detail__marca {
+  margin: 0.5rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(43, 39, 35, 0.55);
+}
+
+.detail__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.detail__badge-replica {
+  margin-left: 0;
+}
+
+.detail__layout {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.detail__galeria {
+  min-width: 0;
+}
+
+.detail__imagen {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--color-arena);
+}
+
+.detail__placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  background: linear-gradient(160deg, var(--color-arena), #efe7d7);
+}
+
+.detail__placeholder span {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: rgba(43, 39, 35, 0.38);
+}
+
+.detail__miniaturas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.detail__miniatura {
+  padding: 0;
+  width: 4.5rem;
+  height: 4.5rem;
+  overflow: hidden;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.detail__miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.detail__miniatura--activa {
+  border-color: var(--color-carbon);
+}
+
+.detail__info {
+  min-width: 0;
+}
+
+.detail__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail__meta li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-arena);
+  font-size: 0.85rem;
+}
+
+.detail__meta span {
+  color: rgba(43, 39, 35, 0.6);
+}
+
+.detail__meta strong {
+  font-weight: 500;
+  color: var(--color-carbon);
+  text-align: right;
+}
+
+.detail__precio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.detail__precio-original {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: rgba(43, 39, 35, 0.45);
+}
+
+.detail__precio-oferta {
+  color: #8a6d1f;
+}
+
+.detail__estado {
+  margin: 0.5rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-carbon);
+}
+
+.detail__estado--agotado {
+  color: #a33b2c;
+}
+
+.detail__bloque {
+  margin-top: 1.5rem;
+}
+
+.detail__bloque-titulo {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(43, 39, 35, 0.55);
+}
+
+.detail__texto {
+  margin: 0;
+  max-width: 44rem;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: rgba(43, 39, 35, 0.8);
+  white-space: pre-line;
+}
+
+.detail__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 48rem) {
+  .detail {
+    padding: 4rem 2rem 5rem;
+  }
+
+  .detail__layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 3rem;
+  }
+}

@@ -1,0 +1,218 @@
+@use '../../../../shared/styles/admin' as *;
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.panel + .panel {
+  margin-top: 1.25rem;
+}
+
+.panel__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.panel__intro {
+  min-width: 0;
+}
+
+.panel__title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.panel__hint {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(43, 39, 35, 0.65);
+}
+
+.file-picker {
+  align-self: flex-start;
+  cursor: pointer;
+}
+
+.file-picker__input {
+  display: none;
+}
+
+.file-name {
+  margin: 0 0 1rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--color-carbon);
+  background: rgba(230, 220, 201, 0.35);
+  border: 1px solid var(--color-arena);
+  overflow-wrap: anywhere;
+}
+
+.file-name__size {
+  margin-left: 0.35rem;
+  font-size: 0.78rem;
+  color: rgba(43, 39, 35, 0.6);
+}
+
+.counters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.counter {
+  padding: 0.25rem 0.65rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+.counter--crear {
+  color: #3f6b4a;
+}
+
+.counter--actualizar {
+  color: #8a6d1f;
+}
+
+.counter--error {
+  color: #a33b2c;
+}
+
+.commit-summary {
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  background: rgba(63, 107, 74, 0.06);
+  border: 1px solid rgba(63, 107, 74, 0.45);
+}
+
+.commit-summary__title {
+  margin: 0 0 0.25rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #3f6b4a;
+}
+
+.commit-summary__totals {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.commit-summary__errors {
+  margin: 0.6rem 0 0.25rem;
+  font-size: 0.82rem;
+  color: #a33b2c;
+}
+
+.commit-summary__list {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: rgba(43, 39, 35, 0.8);
+}
+
+.commit-summary__ok {
+  margin: 0.5rem 0 0;
+  font-size: 0.82rem;
+  color: #3f6b4a;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.estado-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.estado-badge--crear {
+  color: #3f6b4a;
+}
+
+.estado-badge--actualizar {
+  color: #8a6d1f;
+}
+
+.estado-badge--error {
+  color: #a33b2c;
+}
+
+.cell-fila {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: rgba(43, 39, 35, 0.7);
+}
+
+.cell-mensaje {
+  min-width: 13rem;
+  font-size: 0.82rem;
+  color: rgba(43, 39, 35, 0.8);
+}
+
+.cell-data {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 15rem;
+}
+
+.cell-data__name {
+  font-weight: 600;
+}
+
+.cell-data__sub {
+  font-size: 0.78rem;
+  color: rgba(43, 39, 35, 0.6);
+}
+
+.empty-cell {
+  padding: 2.5rem 1rem !important;
+  text-align: center;
+  font-size: 0.9rem;
+  color: rgba(43, 39, 35, 0.6);
+}
+
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-arena);
+}
+
+@media (min-width: 48rem) {
+  .panel__head {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .file-picker {
+    align-self: auto;
+    flex: none;
+  }
+}

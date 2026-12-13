@@ -1,0 +1,29 @@
+@use '../../../../shared/styles/admin' as *;
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+}
+
+.login-card {
+  width: min(24rem, 100%);
+}
+
+.login-title {
+  margin: 0 0 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 500;
+}
+
+.login-error {
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #a33b2c;
+  background: rgba(163, 59, 44, 0.08);
+  border: 1px solid rgba(163, 59, 44, 0.4);
+}

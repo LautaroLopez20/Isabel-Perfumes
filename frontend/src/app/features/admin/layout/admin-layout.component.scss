@@ -1,0 +1,132 @@
+@use '../../../shared/styles/admin' as *;
+
+.admin-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #fffdf8;
+  border-bottom: 1px solid var(--color-arena);
+}
+
+.admin-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.admin-brand__name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-brand__section {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(43, 39, 35, 0.55);
+}
+
+.admin-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-username {
+  display: none;
+  font-size: 0.8rem;
+  color: rgba(43, 39, 35, 0.7);
+}
+
+.admin-nav {
+  display: none;
+  flex-direction: column;
+  background: #fffdf8;
+  border-bottom: 1px solid var(--color-arena);
+  padding: 0.25rem 1rem;
+}
+
+.admin-nav--open {
+  display: flex;
+}
+
+.admin-nav a {
+  padding: 0.7rem 0;
+  font-size: 0.9rem;
+  color: rgba(43, 39, 35, 0.75);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(230, 220, 201, 0.7);
+}
+
+.admin-nav a:last-child {
+  border-bottom: 0;
+}
+
+.admin-nav a.active {
+  color: var(--color-carbon);
+  font-weight: 600;
+}
+
+.admin-content {
+  flex: 1;
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+@media (min-width: 30rem) {
+  .admin-username {
+    display: inline;
+  }
+}
+
+@media (min-width: 48rem) {
+  .admin-header {
+    padding: 0.85rem 1.5rem;
+  }
+
+  .admin-nav {
+    display: flex;
+    flex-direction: row;
+    gap: 1.75rem;
+    padding: 0 1.5rem;
+  }
+
+  .admin-nav a {
+    padding: 0.75rem 0;
+    border-bottom: 2px solid transparent;
+  }
+
+  .admin-nav a:last-child {
+    border-bottom: 2px solid transparent;
+  }
+
+  .admin-nav a.active {
+    border-bottom-color: var(--color-carbon);
+  }
+
+  .admin-menu-toggle {
+    display: none;
+  }
+
+  .admin-content {
+    padding: 2rem 1.5rem 4rem;
+  }
+}

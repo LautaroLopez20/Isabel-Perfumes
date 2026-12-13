@@ -1,0 +1,36 @@
+<div class="dashboard">
+  <header class="page-header">
+    <div>
+      <p class="admin-eyebrow">Panel</p>
+      <h1 class="admin-section-title">Dashboard</h1>
+    </div>
+    <a routerLink="/admin/perfumes" class="admin-btn">Ver perfumes</a>
+  </header>
+
+  @if (metricas(); as m) {
+    <section class="metrics" aria-label="Métricas del catálogo">
+      <article class="metric-card admin-card">
+        <span class="metric-label">Perfumes en catálogo</span>
+        <span class="metric-value">{{ m.totalPerfumes }}</span>
+        <span class="metric-hint">registros publicados</span>
+      </article>
+      <article class="metric-card admin-card metric-card--alert">
+        <span class="metric-label">Agotados</span>
+        <span class="metric-value">{{ m.agotados }}</span>
+        <span class="metric-hint">sin stock disponible</span>
+      </article>
+      <article class="metric-card admin-card">
+        <span class="metric-label">Unidades en stock</span>
+        <span class="metric-value">{{ m.totalUnidades }}</span>
+        <span class="metric-hint">suma de todo el stock</span>
+      </article>
+    </section>
+  } @else if (error(); as err) {
+    <div class="state-box state-box--error">
+      <p>{{ err }}</p>
+      <button type="button" class="admin-btn" (click)="load()">Reintentar</button>
+    </div>
+  } @else {
+    <div class="state-box">Cargando métricas…</div>
+  }
+</div>

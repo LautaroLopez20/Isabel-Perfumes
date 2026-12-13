@@ -1,0 +1,30 @@
+@if (confirm.request(); as opts) {
+  <div class="confirm-overlay" (click)="onOverlayClick()" (keydown.escape)="onKeydown($event)">
+    <div
+      #dialogCard
+      class="confirm-card"
+      role="alertdialog"
+      aria-modal="true"
+      [attr.aria-label]="opts.header"
+      tabindex="-1"
+      (click)="$event.stopPropagation()"
+    >
+      <h2 class="confirm-header">{{ opts.header }}</h2>
+      <p class="confirm-message">{{ opts.message }}</p>
+      <div class="confirm-actions">
+        <button type="button" class="admin-btn" (click)="confirm.cancel()">
+          {{ opts.cancelLabel ?? 'Cancelar' }}
+        </button>
+        <button
+          type="button"
+          class="admin-btn"
+          [class.admin-btn--danger]="opts.danger"
+          [class.admin-btn--solid]="!opts.danger"
+          (click)="confirm.accept()"
+        >
+          {{ opts.confirmLabel ?? 'Aceptar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

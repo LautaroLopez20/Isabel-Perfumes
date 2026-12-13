@@ -1,0 +1,101 @@
+// Estilos compartidos del sitio público (estética editorial: crema/arena/
+// carbón, Fraunces + Inter). Cada componente los incluye con @use y quedan
+// encapsulados por Angular.
+
+.pub-eyebrow {
+  margin: 0 0 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(43, 39, 35, 0.55);
+}
+
+.pub-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.4rem;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-carbon);
+  background: transparent;
+  border: 1px solid var(--color-carbon);
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.pub-btn:hover:not(:disabled) {
+  background: var(--color-carbon);
+  color: var(--color-crema);
+}
+
+.pub-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pub-btn--solid {
+  background: var(--color-carbon);
+  color: var(--color-crema);
+}
+
+.pub-btn--solid:hover:not(:disabled) {
+  background: #453f39;
+  border-color: #453f39;
+}
+
+.pub-state {
+  padding: 3rem 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgba(43, 39, 35, 0.7);
+  background: #fffdf8;
+  border: 1px dashed var(--color-arena);
+}
+
+.pub-state p {
+  margin: 0;
+}
+
+.pub-state--error {
+  border-color: #a33b2c;
+  color: #a33b2c;
+}
+
+.pub-state .pub-btn {
+  margin-top: 1rem;
+}
+
+.pub-badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  font-size: 0.63rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--color-crema);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+.pub-badge--oferta {
+  color: #8a6d1f;
+}
+
+.pub-badge--nuevo {
+  color: #3f6b4a;
+}
+
+.pub-badge--destacado {
+  color: var(--color-carbon);
+}

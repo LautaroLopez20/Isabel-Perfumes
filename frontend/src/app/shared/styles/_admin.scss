@@ -1,0 +1,178 @@
+// Estilos compartidos del panel (estética editorial: crema/arena/carbón).
+// Cada componente los incluye con @use y quedan encapsulados por Angular.
+
+.admin-card {
+  background: #fffdf8;
+  border: 1px solid var(--color-arena);
+  padding: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .admin-card {
+    padding: 1.5rem;
+  }
+}
+
+.admin-eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(43, 39, 35, 0.6);
+}
+
+.admin-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(43, 39, 35, 0.7);
+}
+
+.admin-input,
+.admin-select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55rem 0.7rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--color-carbon);
+  background: #ffffff;
+  border: 1px solid var(--color-arena);
+  border-radius: 2px;
+}
+
+.admin-input:focus,
+.admin-select:focus {
+  outline: none;
+  border-color: var(--color-carbon);
+  box-shadow: 0 0 0 1px var(--color-carbon);
+}
+
+.admin-input::placeholder {
+  color: rgba(43, 39, 35, 0.45);
+}
+
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  color: var(--color-carbon);
+  background: transparent;
+  border: 1px solid var(--color-carbon);
+  border-radius: 2px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.admin-btn:hover:not(:disabled) {
+  background: var(--color-carbon);
+  color: var(--color-crema);
+}
+
+.admin-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.admin-btn--solid {
+  background: var(--color-carbon);
+  color: var(--color-crema);
+}
+
+.admin-btn--solid:hover:not(:disabled) {
+  background: #453f39;
+}
+
+.admin-btn--danger {
+  background: #a33b2c;
+  border-color: #a33b2c;
+  color: #ffffff;
+}
+
+.admin-btn--danger:hover:not(:disabled) {
+  background: #8a3125;
+  color: #ffffff;
+}
+
+.admin-btn--ghost {
+  border-color: var(--color-arena);
+}
+
+.admin-btn--block {
+  width: 100%;
+}
+
+.admin-btn--small {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.78rem;
+}
+
+.admin-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+.admin-badge--agotado {
+  color: #a33b2c;
+}
+
+.admin-badge--oferta {
+  color: #8a6d1f;
+}
+
+.admin-badge--nuevo {
+  color: #3f6b4a;
+}
+
+.admin-badge--destacado {
+  color: var(--color-carbon);
+}
+
+.admin-field {
+  margin-bottom: 1rem;
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  color: #a33b2c;
+}
+
+.admin-section-title {
+  margin: 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.state-box {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: rgba(43, 39, 35, 0.7);
+  background: #fffdf8;
+  border: 1px dashed var(--color-arena);
+}
+
+.state-box--error {
+  border-color: #a33b2c;
+  color: #a33b2c;
+}
+
+.state-box .admin-btn {
+  margin-top: 0.75rem;
+}
