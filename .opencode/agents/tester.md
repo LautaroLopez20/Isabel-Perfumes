@@ -3,7 +3,7 @@ description: Escribe y ejecuta tests para el comportamiento que se le pida (JUni
 mode: subagent
 
 # Hy4 flash: rápido y barato para escribir y ejecutar tests.
-model: opencode/deepseek-v4.1-flash-free
+model: opencode/mimo-v2.6-flash-free
 
 color: "#ca8a04"
 steps: 30

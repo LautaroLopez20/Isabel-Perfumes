@@ -160,6 +160,9 @@ public class ImportFileParser {
             throw new BadRequestException(
                     "La columna '" + key + "' debe tener un valor simple, no un objeto o array");
         }
+        if (value.isNumber()) {
+            return value.decimalValue().toPlainString();
+        }
         return value.asText();
     }
 
