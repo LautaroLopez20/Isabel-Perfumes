@@ -5,9 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import com.isabelperfumes.catalog.FamiliaOlfativa;
-import com.isabelperfumes.catalog.Genero;
 import com.isabelperfumes.catalog.Concentracion;
+import com.isabelperfumes.catalog.Genero;
+import com.isabelperfumes.catalog.FamiliaOlfativa;
+import com.isabelperfumes.catalog.PerfumeRules;
 
 /**
  * Convierte una fila cruda en {@link NormalizedImportRow} aplicando los
@@ -125,21 +126,19 @@ public final class ImportRowNormalizer {
         boolean destacado = parseBoolean(v, "destacado", errores);
         boolean nuevo = parseBoolean(v, "nuevo", errores);
 
-        // Mismas reglas de negocio que el CRUD (PerfumeRules).
-        if (presentacionMl != null && presentacionMl <= 0) {
-            errores.add("La presentación debe ser mayor a 0 ml");
-        }
-        if (precio != null && precio.signum() < 0) {
-            errores.add("El precio no puede ser negativo");
-        }
-        if (stock != null && stock < 0) {
-            errores.add("El stock no puede ser negativo");
-        }
-        if (precioOferta != null) {
-            if (precioOferta.signum() < 0) {
-                errores.add("El precio de oferta no puede ser negativo");
-            } else if (precio != null && precioOferta.compareTo(precio) >= 0) {
-                errores.add("El precio de oferta debe ser menor al precio");
+        // Reglas numéricas compartidas con el CRUD, usando la fuente única PerfumeRules.
+        // Se agregan todos los errores detectados; los mensajes "es obligatoria"
+        // ya fueron añadidos arriba cuando los campos estaban vacíos, por lo que
+        // collectErrors solo aporta las reglas de validación de valores (signo, rango).
+        List<String> erroresRegla = PerfumeRules.collectErrors(precio, precioOferta,
+                presentacionMl, stock);
+        for (String e : erroresRegla) {
+            // Evitamos duplicar los mensajes "es obligatoria" que el normalizador
+            // ya insertó cuando los campos venían vacíos.
+            if (!e.equals("La presentación es obligatoria")
+                    && !e.equals("El precio es obligatorio")
+                    && !e.equals("El stock es obligatorio")) {
+                errores.add(e);
             }
         }
 

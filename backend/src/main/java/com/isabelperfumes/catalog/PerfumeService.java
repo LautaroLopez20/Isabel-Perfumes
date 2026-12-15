@@ -19,16 +19,11 @@ import com.isabelperfumes.common.BadRequestException;
 import com.isabelperfumes.common.ConflictException;
 import com.isabelperfumes.common.NotFoundException;
 import com.isabelperfumes.common.PageResponse;
-import com.isabelperfumes.imagen.Imagen;
-import com.isabelperfumes.imagen.ImagenRepository;
+import com.isabelperfumes.catalog.Imagen;
+import com.isabelperfumes.catalog.ImagenRepository;
+import com.isabelperfumes.media.ImageDeletionEvent;
 
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
-import jakarta.persistence.criteria.Subquery;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,33 +37,16 @@ public class PerfumeService {
     private final PerfumeRepository perfumeRepository;
     private final FamiliaOlfativaRepository familiaOlfativaRepository;
     private final ImagenRepository imagenRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public PerfumeService(PerfumeRepository perfumeRepository,
                           FamiliaOlfativaRepository familiaOlfativaRepository,
-                          ImagenRepository imagenRepository) {
+                          ImagenRepository imagenRepository,
+                          ApplicationEventPublisher eventPublisher) {
         this.perfumeRepository = perfumeRepository;
         this.familiaOlfativaRepository = familiaOlfativaRepository;
         this.imagenRepository = imagenRepository;
-    }
-
-    @Transactional(readOnly = true)
-    public PageResponse<PerfumeResponse> list(String search, Long familiaId, Genero genero,
-                                              StockFilter stock, Boolean conFoto, int page, int size) {
-        int safePage = Math.max(0, page);
-        int safeSize = Math.max(1, Math.min(size, MAX_PAGE_SIZE));
-        Page<Perfume> result = perfumeRepository.findAll(
-                buildSpec(search, familiaId, genero, stock, conFoto),
-                PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt")));
-        List<Perfume> perfumes = result.getContent();
-        Map<Long, FamiliaOlfativa> familias = loadFamilias(perfumes);
-        Map<Long, Boolean> fotos = loadConFoto(perfumes);
-        List<PerfumeResponse> content = perfumes.stream()
-                .map(perfume -> toResponse(perfume,
-                        familias.get(perfume.getFamiliaOlfativa().getId()),
-                        fotos.getOrDefault(perfume.getId(), false)))
-                .toList();
-        return new PageResponse<>(content, result.getNumber(), result.getSize(),
-                result.getTotalElements(), result.getTotalPages());
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -109,48 +87,41 @@ public class PerfumeService {
         if (perfumeRepository.countSameProduct(nombre, marca, request.presentacionMl(), id) > 0) {
             throw new ConflictException("Ya existe un perfume con ese nombre, marca y presentación");
         }
-        perfume.setNombre(nombre);
-        perfume.setMarca(marca);
-        perfume.setReplica(request.replica());
-        perfume.setDescripcion(request.descripcion());
-        perfume.setFamiliaOlfativa(familia);
-        perfume.setGenero(request.genero());
-        perfume.setPresentacionMl(request.presentacionMl());
-        perfume.setConcentracion(request.concentracion());
-        perfume.setPrecio(precio);
-        perfume.setPrecioOferta(precioOferta);
-        perfume.setStock(request.stock());
-        perfume.setDestacado(request.destacado());
-        perfume.setNuevo(request.nuevo());
-        perfume.setPiramideOlfativa(request.piramideOlfativa());
+        perfume.updateDetails(nombre, marca, request.replica(), request.descripcion(),
+                familia, request.genero(), request.presentacionMl(), request.concentracion(),
+                precio, precioOferta, request.stock(), request.destacado(), request.nuevo(),
+                request.piramideOlfativa());
         Perfume saved = perfumeRepository.save(perfume);
         return toResponse(saved, familia, hasImage(saved.getId()));
     }
 
     public PerfumeResponse updateStock(Long id, Integer stock) {
-        if (stock == null || stock < 0) {
-            throw new BadRequestException("El stock no puede ser negativo");
-        }
         Perfume perfume = find(id);
-        perfume.setStock(stock);
+        perfume.updateStock(stock);
         Perfume saved = perfumeRepository.save(perfume);
         return toResponse(saved, saved.getFamiliaOlfativa(), hasImage(saved.getId()));
     }
 
     public PerfumeResponse updateEtiquetas(Long id, EtiquetaUpdateRequest request) {
         Perfume perfume = find(id);
-        if (request.destacado() != null) {
-            perfume.setDestacado(request.destacado());
-        }
-        if (request.nuevo() != null) {
-            perfume.setNuevo(request.nuevo());
-        }
+        perfume.applyTags(request.destacado(), request.nuevo());
         Perfume saved = perfumeRepository.save(perfume);
         return toResponse(saved, saved.getFamiliaOlfativa(), hasImage(saved.getId()));
     }
 
     public void delete(Long id) {
         Perfume perfume = find(id);
+        // Publicar eventos de eliminación de imágenes ANTES de borrar el perfume.
+        // El cascade de JPA borra las filas de la BD, pero queremos que Cloudinary
+        // también borre los assets después del commit. Si la transacción revierte,
+        // la eliminación remota no se ejecuta.
+        List<Imagen> imagenes = imagenRepository.findByPerfumeIdOrderByOrdenAsc(perfume.getId());
+        for (Imagen img : imagenes) {
+            String publicId = img.getPublicId();
+            if (publicId != null && !publicId.isBlank()) {
+                eventPublisher.publishEvent(new ImageDeletionEvent(publicId));
+            }
+        }
         perfumeRepository.delete(perfume);
     }
 
@@ -182,65 +153,6 @@ public class PerfumeService {
 
     private boolean hasImage(Long perfumeId) {
         return !imagenRepository.findPerfumeIdsWithImagen(List.of(perfumeId)).isEmpty();
-    }
-
-    private Map<Long, FamiliaOlfativa> loadFamilias(List<Perfume> perfumes) {
-        Set<Long> ids = new HashSet<>();
-        for (Perfume perfume : perfumes) {
-            ids.add(perfume.getFamiliaOlfativa().getId());
-        }
-        if (ids.isEmpty()) {
-            return Map.of();
-        }
-        Map<Long, FamiliaOlfativa> familias = new HashMap<>();
-        for (FamiliaOlfativa familia : familiaOlfativaRepository.findAllById(ids)) {
-            familias.put(familia.getId(), familia);
-        }
-        return familias;
-    }
-
-    private Map<Long, Boolean> loadConFoto(List<Perfume> perfumes) {
-        if (perfumes.isEmpty()) {
-            return Map.of();
-        }
-        List<Long> ids = perfumes.stream().map(Perfume::getId).toList();
-        Set<Long> conFoto = new HashSet<>(imagenRepository.findPerfumeIdsWithImagen(ids));
-        Map<Long, Boolean> result = new HashMap<>();
-        for (Long id : ids) {
-            result.put(id, conFoto.contains(id));
-        }
-        return result;
-    }
-
-    private Specification<Perfume> buildSpec(String search, Long familiaId, Genero genero,
-                                             StockFilter stock, Boolean conFoto) {
-        return (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-            if (search != null && !search.isBlank()) {
-                String pattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
-                predicates.add(cb.or(
-                        cb.like(cb.lower(root.get("nombre")), pattern),
-                        cb.like(cb.lower(root.get("marca")), pattern)));
-            }
-            if (familiaId != null) {
-                predicates.add(cb.equal(root.get("familiaOlfativa").get("id"), familiaId));
-            }
-            if (genero != null) {
-                predicates.add(cb.equal(root.get("genero"), genero));
-            }
-            if (stock == StockFilter.DISPONIBLE) {
-                predicates.add(cb.greaterThan(root.get("stock"), 0));
-            } else if (stock == StockFilter.AGOTADO) {
-                predicates.add(cb.equal(root.get("stock"), 0));
-            }
-            if (conFoto != null) {
-                Subquery<Long> subquery = query.subquery(Long.class);
-                Root<Imagen> imagen = subquery.from(Imagen.class);
-                subquery.select(imagen.get("id")).where(cb.equal(imagen.get("perfume"), root));
-                predicates.add(conFoto ? cb.exists(subquery) : cb.not(cb.exists(subquery)));
-            }
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
     }
 
     private PerfumeResponse toResponse(Perfume perfume, FamiliaOlfativa familia, boolean conFoto) {

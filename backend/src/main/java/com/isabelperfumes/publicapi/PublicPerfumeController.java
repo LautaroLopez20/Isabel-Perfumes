@@ -16,10 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/public/perfumes")
 public class PublicPerfumeController {
 
-    private final PublicPerfumeService publicPerfumeService;
+    private final PublicPerfumeQueryService publicPerfumeQueryService;
 
-    public PublicPerfumeController(PublicPerfumeService publicPerfumeService) {
-        this.publicPerfumeService = publicPerfumeService;
+    public PublicPerfumeController(PublicPerfumeQueryService publicPerfumeQueryService) {
+        this.publicPerfumeQueryService = publicPerfumeQueryService;
     }
 
     @GetMapping
@@ -33,18 +33,18 @@ public class PublicPerfumeController {
             @RequestParam(name = "replica", required = false) Boolean replica,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "24") int size) {
-        return publicPerfumeService.list(search, familiaId, genero, marca, disponible, oferta,
+        return publicPerfumeQueryService.list(search, familiaId, genero, marca, disponible, oferta,
                 replica, page, size);
     }
 
     @GetMapping("/destacados")
     public List<PublicPerfumeResponse> destacados(
             @RequestParam(name = "limit", defaultValue = "8") int limit) {
-        return publicPerfumeService.destacados(limit);
+        return publicPerfumeQueryService.destacados(limit);
     }
 
     @GetMapping("/{id}")
     public PublicPerfumeResponse get(@PathVariable(name = "id") Long id) {
-        return publicPerfumeService.getById(id);
+        return publicPerfumeQueryService.getById(id);
     }
 }

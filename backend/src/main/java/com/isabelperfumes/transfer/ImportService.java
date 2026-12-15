@@ -175,19 +175,9 @@ public class ImportService {
 
     /** Upsert por actualización: la fila reemplaza todos los campos. */
     private void apply(NormalizedImportRow row, Perfume target) {
-        target.setNombre(row.nombre());
-        target.setMarca(row.marca());
-        target.setReplica(row.replica());
-        target.setDescripcion(row.descripcion());
-        target.setFamiliaOlfativa(row.familia());
-        target.setGenero(row.genero());
-        target.setPresentacionMl(row.presentacionMl());
-        target.setConcentracion(row.concentracion());
-        target.setPrecio(row.precio() == null ? null : row.precio().setScale(2, RoundingMode.HALF_UP));
-        target.setPrecioOferta(row.precioOferta() == null ? null : row.precioOferta().setScale(2, RoundingMode.HALF_UP));
-        target.setStock(row.stock());
-        target.setDestacado(row.destacado());
-        target.setNuevo(row.nuevo());
-        target.setPiramideOlfativa(row.piramideOlfativa());
+        target.updateFromImport(row.nombre(), row.marca(), row.replica(), row.descripcion(),
+                row.familia(), row.genero(), row.presentacionMl(), row.concentracion(),
+                row.precio(), row.precioOferta(), row.stock(), row.destacado(),
+                row.nuevo(), row.piramideOlfativa());
     }
 }

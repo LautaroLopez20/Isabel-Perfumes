@@ -11,33 +11,19 @@ import com.isabelperfumes.catalog.dto.PerfumeUpdateRequest;
 import com.isabelperfumes.common.BadRequestException;
 import com.isabelperfumes.common.ConflictException;
 import com.isabelperfumes.common.NotFoundException;
-import com.isabelperfumes.common.PageResponse;
-import com.isabelperfumes.imagen.Imagen;
-import com.isabelperfumes.imagen.ImagenRepository;
+import com.isabelperfumes.catalog.Imagen;
+import com.isabelperfumes.catalog.ImagenRepository;
+import com.isabelperfumes.media.ImageDeletionEvent;
 
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Expression;
-import jakarta.persistence.criteria.Path;
-import jakarta.persistence.criteria.Predicate;
-import jakarta.persistence.criteria.Root;
-import jakarta.persistence.criteria.Subquery;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
+import org.springframework.context.ApplicationEventPublisher;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -49,9 +35,11 @@ class PerfumeServiceTest {
     private final PerfumeRepository perfumeRepository = mock(PerfumeRepository.class);
     private final FamiliaOlfativaRepository familiaOlfativaRepository = mock(FamiliaOlfativaRepository.class);
     private final ImagenRepository imagenRepository = mock(ImagenRepository.class);
+    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 
     private final PerfumeService service =
-            new PerfumeService(perfumeRepository, familiaOlfativaRepository, imagenRepository);
+            new PerfumeService(perfumeRepository, familiaOlfativaRepository, imagenRepository,
+                    eventPublisher);
 
     private FamiliaOlfativa familia() {
         FamiliaOlfativa familia = new FamiliaOlfativa("Fresca");
@@ -165,6 +153,7 @@ class PerfumeServiceTest {
 
     @Test
     void updateStockNullThrows() {
+        when(perfumeRepository.findById(10L)).thenReturn(Optional.of(perfume()));
         BadRequestException exception =
                 assertThrows(BadRequestException.class, () -> service.updateStock(10L, null));
 
@@ -189,6 +178,7 @@ class PerfumeServiceTest {
 
     @Test
     void updateStockNegativeThrows() {
+        when(perfumeRepository.findById(10L)).thenReturn(Optional.of(perfume()));
         assertThrows(BadRequestException.class, () -> service.updateStock(10L, -3));
     }
 
@@ -244,6 +234,40 @@ class PerfumeServiceTest {
     }
 
     @Test
+    void deletePublishesImageDeletionEventsForImagesWithPublicId() {
+        Perfume perfume = perfume();
+        when(perfumeRepository.findById(10L)).thenReturn(Optional.of(perfume));
+        Imagen conPublicId = new Imagen(perfume,
+                "https://res.cloudinary.com/demo/image/upload/aqua-100-1.jpg",
+                "isabel-perfumes/aqua-100-1", 0, true);
+        Imagen sinPublicId = new Imagen(perfume,
+                "https://res.cloudinary.com/demo/image/upload/aqua-100-2.jpg",
+                null, 1, false);
+        when(imagenRepository.findByPerfumeIdOrderByOrdenAsc(10L))
+                .thenReturn(List.of(conPublicId, sinPublicId));
+
+        service.delete(10L);
+
+        // Solo las imágenes con publicId generan evento de borrado remoto.
+        verify(eventPublisher, times(1))
+                .publishEvent(any(ImageDeletionEvent.class));
+        verify(eventPublisher).publishEvent(new ImageDeletionEvent("isabel-perfumes/aqua-100-1"));
+        verify(perfumeRepository).delete(perfume);
+    }
+
+    @Test
+    void deletePerfumeWithoutImagesDoesNotPublishEvents() {
+        Perfume perfume = perfume();
+        when(perfumeRepository.findById(10L)).thenReturn(Optional.of(perfume));
+        when(imagenRepository.findByPerfumeIdOrderByOrdenAsc(10L)).thenReturn(List.of());
+
+        service.delete(10L);
+
+        verify(eventPublisher, never()).publishEvent(any(ImageDeletionEvent.class));
+        verify(perfumeRepository).delete(perfume);
+    }
+
+    @Test
     void metricasAggregatesTotals() {
         when(perfumeRepository.count()).thenReturn(12L);
         when(perfumeRepository.countByStock(0)).thenReturn(3L);
@@ -254,59 +278,6 @@ class PerfumeServiceTest {
         assertEquals(12L, metricas.totalPerfumes());
         assertEquals(3L, metricas.agotados());
         assertEquals(45L, metricas.totalUnidades());
-    }
-
-    @Test
-    @SuppressWarnings("unchecked")
-    void listFiltersBySearchFamiliaGeneroStockAndConFoto() {
-        Perfume perfume = perfume();
-        when(perfumeRepository.findAll(any(Specification.class), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(perfume), PageRequest.of(0, 24), 1));
-        when(familiaOlfativaRepository.findAllById(any()))
-                .thenReturn(List.of(familia()));
-        when(imagenRepository.findPerfumeIdsWithImagen(List.of(10L)))
-                .thenReturn(List.of(10L));
-
-        PageResponse<PerfumeResponse> page = service.list("Aqua", 1L, Genero.UNISEX,
-                StockFilter.DISPONIBLE, true, 0, 24);
-
-        assertEquals(1, page.content().size());
-        assertTrue(page.content().get(0).conFoto());
-        assertEquals(1L, page.content().get(0).familiaId());
-        assertEquals("Fresca", page.content().get(0).familiaNombre());
-
-        ArgumentCaptor<Specification<Perfume>> specCaptor =
-                ArgumentCaptor.forClass(Specification.class);
-        ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
-        verify(perfumeRepository).findAll(specCaptor.capture(), pageableCaptor.capture());
-
-        Pageable pageable = pageableCaptor.getValue();
-        assertEquals(0, pageable.getPageNumber());
-        assertEquals(24, pageable.getPageSize());
-        Sort.Order order = pageable.getSort().getOrderFor("createdAt");
-        assertNotNull(order, "El listado admin debe ordenar por createdAt");
-        assertEquals(Sort.Direction.DESC, order.getDirection());
-
-        assertSpecificationAppliesFilters(specCaptor.getValue(), 1L, Genero.UNISEX);
-    }
-
-    @Test
-    void listClampsPageAndSize() {
-        when(perfumeRepository.findAll(any(Specification.class), any(Pageable.class)))
-                .thenReturn(new PageImpl<Perfume>(List.of()));
-
-        service.list(null, null, null, null, null, -5, 500);
-        service.list(null, null, null, null, null, 0, 0);
-
-        ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
-        verify(perfumeRepository, times(2))
-                .findAll(any(Specification.class), pageableCaptor.capture());
-        List<Pageable> pageables = pageableCaptor.getAllValues();
-
-        assertEquals(0, pageables.get(0).getPageNumber());
-        assertEquals(100, pageables.get(0).getPageSize());
-        assertEquals(0, pageables.get(1).getPageNumber());
-        assertEquals(1, pageables.get(1).getPageSize());
     }
 
     @Test
@@ -374,42 +345,5 @@ class PerfumeServiceTest {
         // La entidad existente se actualiza en memoria antes de persistir.
         assertEquals("Bleu de Chanel EDP", perfume.getNombre());
         assertEquals(2L, perfume.getFamiliaOlfativa().getId());
-    }
-
-    /**
-     * Evalúa la Specification capturada contra mocks de Criteria para comprobar
-     * que realmente se traducen el buscador y todos los filtros pedidos.
-     */
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void assertSpecificationAppliesFilters(Specification<Perfume> specification,
-                                                          Long familiaId, Genero genero) {
-        CriteriaBuilder cb = mock(CriteriaBuilder.class);
-        CriteriaQuery<?> query = mock(CriteriaQuery.class);
-        Root<Perfume> root = mock(Root.class);
-        Path<Object> path = mock(Path.class);
-        when(root.get(anyString())).thenReturn(path);
-        when(path.get(anyString())).thenReturn(path);
-
-        Subquery<Long> subquery = mock(Subquery.class);
-        when(query.subquery(Long.class)).thenReturn(subquery);
-        Root<Imagen> imagenRoot = mock(Root.class);
-        when(subquery.from(Imagen.class)).thenReturn(imagenRoot);
-        when(imagenRoot.get(anyString())).thenReturn(path);
-        when(subquery.select(any())).thenReturn(subquery);
-        when(subquery.where(any(Predicate[].class))).thenReturn(subquery);
-
-        specification.toPredicate(root, query, cb);
-
-        // Buscador: nombre y marca con like.
-        verify(cb, times(2)).like(any(), anyString());
-        // Filtros de familia y género.
-        verify(cb).equal(any(), eq(familiaId));
-        verify(cb).equal(any(), eq(genero));
-        // Stock DISPONIBLE: stock > 0.
-        verify(cb).greaterThan(any(Expression.class), eq(0));
-        // conFoto=true: EXISTS sobre la subquery de imágenes (sin negarla).
-        verify(query).subquery(Long.class);
-        verify(cb).exists(subquery);
-        verify(cb, never()).not(any());
     }
 }

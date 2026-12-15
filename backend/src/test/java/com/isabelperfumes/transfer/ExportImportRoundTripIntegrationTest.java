@@ -18,8 +18,7 @@ import com.isabelperfumes.catalog.FamiliaOlfativaRepository;
 import com.isabelperfumes.catalog.Genero;
 import com.isabelperfumes.catalog.Perfume;
 import com.isabelperfumes.catalog.PerfumeRepository;
-import com.isabelperfumes.imagen.Imagen;
-import com.isabelperfumes.imagen.ImagenRepository;
+import com.isabelperfumes.catalog.ImagenRepository;
 import com.isabelperfumes.transfer.dto.ImportCommitResponse;
 
 import org.apache.commons.csv.CSVFormat;
@@ -182,10 +181,9 @@ class ExportImportRoundTripIntegrationTest extends AbstractIntegrationTest {
                 Concentracion.EDP, new BigDecimal("150000.00"),
                 new BigDecimal("125000.50"), 12, true, false,
                 "Bergamota, pimienta y ambroxan");
-        sauvage.getImagenes().add(new Imagen(sauvage, IMAGEN_PRINCIPAL,
-                "isabel/roundtrip-sauvage-qa", 1, true));
-        sauvage.getImagenes().add(new Imagen(sauvage, IMAGEN_DETALLE,
-                "isabel/roundtrip-sauvage-qa-detalle", 2, false));
+        // La primera imagen agregada pasa a ser la principal (invariante del agregado).
+        sauvage.addImagen(IMAGEN_PRINCIPAL, "isabel/roundtrip-sauvage-qa");
+        sauvage.addImagen(IMAGEN_DETALLE, "isabel/roundtrip-sauvage-qa-detalle");
 
         Perfume goodGirl = new Perfume("Good Girl QA", "Carolina Herrera QA", true,
                 null, floral, Genero.MUJER, 80, Concentracion.EDP,

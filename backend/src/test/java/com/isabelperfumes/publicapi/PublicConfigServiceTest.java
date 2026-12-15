@@ -2,8 +2,8 @@ package com.isabelperfumes.publicapi;
 
 import java.util.Optional;
 
-import com.isabelperfumes.config.Configuracion;
-import com.isabelperfumes.config.ConfiguracionRepository;
+import com.isabelperfumes.settings.Configuracion;
+import com.isabelperfumes.settings.ConfiguracionRepository;
 import com.isabelperfumes.publicapi.dto.PublicConfigResponse;
 
 import org.junit.jupiter.api.Test;

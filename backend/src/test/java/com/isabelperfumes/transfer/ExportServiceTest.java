@@ -27,7 +27,6 @@ import com.isabelperfumes.catalog.FamiliaOlfativa;
 import com.isabelperfumes.catalog.Genero;
 import com.isabelperfumes.catalog.Perfume;
 import com.isabelperfumes.catalog.PerfumeRepository;
-import com.isabelperfumes.imagen.Imagen;
 
 class ExportServiceTest {
 
@@ -49,10 +48,9 @@ class ExportServiceTest {
                 "Eau de toilette cítrica y fresca", familia(1L, "Cítrica"), Genero.HOMBRE,
                 100, Concentracion.EDT, new BigDecimal("15000.00"), new BigDecimal("12499.50"),
                 12, true, false, "Bergamota, neroli y almizcle");
-        aquaDiGio.getImagenes().add(new Imagen(aquaDiGio, IMAGEN_PRINCIPAL,
-                "isabel/aqua-di-gio-100ml", 1, true));
-        aquaDiGio.getImagenes().add(new Imagen(aquaDiGio, IMAGEN_DETALLE,
-                "isabel/aqua-di-gio-100ml-detalle", 2, false));
+        // La primera imagen agregada pasa a ser la principal (invariante del agregado).
+        aquaDiGio.addImagen(IMAGEN_PRINCIPAL, "isabel/aqua-di-gio-100ml");
+        aquaDiGio.addImagen(IMAGEN_DETALLE, "isabel/aqua-di-gio-100ml-detalle");
 
         Perfume chanelN5 = perfume(2L, "Chanel N°5", "Chanel", false, null,
                 familia(2L, "Floral"), Genero.MUJER, 50, Concentracion.EDP,

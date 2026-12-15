@@ -5,7 +5,7 @@ Guía para agentes de IA que trabajen en este repositorio.
 
 ## Proyecto
 
-Isabel Perfumes MVP: catálogo digital de perfumes con panel de administración.
+Isabel Perfumes: catálogo digital de perfumes con panel de administración.
 Sin carrito, pagos ni envíos. Conversión por WhatsApp/Instagram.
 
 ## Estructura
@@ -14,7 +14,6 @@ Sin carrito, pagos ni envíos. Conversión por WhatsApp/Instagram.
 backend/            # Spring Boot + Maven (Java 21)
 frontend/           # Angular: sitio público + admin lazy en /admin
 docker-compose.yml  # PostgreSQL local
-SPEC.md             # Especificación técnica y de producto
 ```
 
 ## Stack
@@ -48,12 +47,12 @@ cd frontend && npm run build
 
 ## Variables de entorno
 
-| Variable | Uso |
-|----------|-----|
-| `DB_URL` | URL JDBC de PostgreSQL |
-| `DB_USER` / `DB_PASSWORD` | Credenciales de base de datos |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Administrador inicial |
-| `CLOUDINARY_URL` | Credenciales de Cloudinary |
+| Variable                                | Uso                           |
+| --------------------------------------- | ----------------------------- |
+| `DB_URL`                              | URL JDBC de PostgreSQL        |
+| `DB_USER` / `DB_PASSWORD`           | Credenciales de base de datos |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Administrador inicial         |
+| `CLOUDINARY_URL`                      | Credenciales de Cloudinary    |
 
 Nunca commitear credenciales reales. Usar `.env` (ignorado por git) o variables
 del sistema.
@@ -72,6 +71,12 @@ del sistema.
   `features/public/`, `features/admin/`. PrimeNG solo en admin; estilos
   editoriales propios en el público.
 - Fechas ISO-8601. Respuestas de error consistentes (status + mensaje).
+
+## Memoria
+
+- Archivo de memoria persistente para agentes MEMORY.md.
+- Actualizar despues de cada tarea.
+- Mantener corto aproximadamente 50 lineas.
 
 ## Invariantes del dominio (no romper)
 

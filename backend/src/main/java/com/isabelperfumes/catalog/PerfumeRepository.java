@@ -2,6 +2,8 @@ package com.isabelperfumes.catalog;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -99,7 +101,82 @@ public interface PerfumeRepository extends JpaRepository<Perfume, Long>,
     /** Destacados con stock disponible, para la home (máximo 8 los sirve el servicio). */
     List<Perfume> findByDestacadoTrueAndStockGreaterThan(Integer stock);
 
+    /**
+     * Listado admin paginado con filtros en SQL.
+     * Filtros: search (nombre/marca), familiaId, genero, stock (disponible/agotado), conFoto.
+     * Orden en SQL: createdAt desc, id desc como desempate.
+     * Filtro conFoto usa EXISTS en SQL, no filtrado en memoria.
+     */
+    @Query(value = """
+        select p from Perfume p
+        where (:searchPattern is null
+               or lower(p.nombre) like :searchPattern
+               or lower(p.marca) like :searchPattern)
+          and (:familiaId is null or p.familiaOlfativa.id = :familiaId)
+          and (:genero is null or p.genero = :genero)
+          and (:stockDisponible = true or p.stock > 0)
+          and (:stockAgotado = true or p.stock = 0)
+          and (:conFoto is null or exists (select 1 from Imagen i where i.perfume = p))
+        order by p.createdAt desc, p.id desc
+        """,
+        countQuery = """
+        select count(p) from Perfume p
+        where (:searchPattern is null
+               or lower(p.nombre) like :searchPattern
+               or lower(p.marca) like :searchPattern)
+           and (:familiaId is null or p.familiaOlfativa.id = :familiaId)
+           and (:genero is null or p.genero = :genero)
+           and (:stockDisponible = true or p.stock > 0)
+           and (:stockAgotado = true or p.stock = 0)
+           and (:conFoto is null or exists (select 1 from Imagen i where i.perfume = p))
+        """
+    )
+    Page<Perfume> findAllAdminWithFilters(
+        @Param("searchPattern") String searchPattern,
+        @Param("familiaId") Long familiaId,
+        @Param("genero") Genero genero,
+        @Param("stockDisponible") boolean stockDisponible,
+        @Param("stockAgotado") boolean stockAgotado,
+        @Param("conFoto") Boolean conFoto,
+        Pageable pageable);
+
     /** Marcas distintas del catálogo; el orden alfabético lo aplica el servicio. */
     @Query("select distinct p.marca from Perfume p")
     List<String> findMarcasDistinct();
+
+    @Query(value = """
+            select p from Perfume p
+            where (:searchPattern is null
+                   or lower(p.nombre) like :searchPattern
+                   or lower(p.marca) like :searchPattern)
+              and (:familiaId is null or p.familiaOlfativa.id = :familiaId)
+              and (:genero is null or p.genero = :genero)
+              and (:marcaLower is null or lower(p.marca) = :marcaLower)
+              and (:disponibleOn = false or p.stock > 0)
+              and (:ofertaOn = false or p.precioOferta is not null)
+              and (:replicaOn = false or p.replica = true)
+            order by case when p.stock > 0 then 0 else 1 end,
+                     p.destacado desc, p.nuevo desc, p.createdAt desc, p.id desc
+            """,
+            countQuery = """
+            select count(p) from Perfume p
+            where (:searchPattern is null
+                   or lower(p.nombre) like :searchPattern
+                   or lower(p.marca) like :searchPattern)
+              and (:familiaId is null or p.familiaOlfativa.id = :familiaId)
+              and (:genero is null or p.genero = :genero)
+              and (:marcaLower is null or lower(p.marca) = :marcaLower)
+              and (:disponibleOn = false or p.stock > 0)
+              and (:ofertaOn = false or p.precioOferta is not null)
+              and (:replicaOn = false or p.replica = true)
+            """)
+    Page<Perfume> findPublicWithOrder(
+        @Param("searchPattern") String searchPattern,
+        @Param("familiaId") Long familiaId,
+        @Param("genero") Genero genero,
+        @Param("marcaLower") String marcaLower,
+        @Param("disponibleOn") boolean disponibleOn,
+        @Param("ofertaOn") boolean ofertaOn,
+        @Param("replicaOn") boolean replicaOn,
+        Pageable pageable);
 }

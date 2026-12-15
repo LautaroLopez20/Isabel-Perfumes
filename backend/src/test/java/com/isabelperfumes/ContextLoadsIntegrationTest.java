@@ -14,6 +14,6 @@ public class ContextLoadsIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void contextLoadsWithFlywayApplied() {
-        assertEquals(3, flyway.info().applied().length, "Flyway debería haber aplicado las 3 migraciones");
+        assertEquals(4, flyway.info().applied().length, "Flyway debería haber aplicado las 4 migraciones (incluye V4 catálogo)");
     }
 }

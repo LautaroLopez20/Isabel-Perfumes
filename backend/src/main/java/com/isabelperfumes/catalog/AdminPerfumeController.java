@@ -25,9 +25,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/admin/perfumes")
 public class AdminPerfumeController {
 
+    private final AdminPerfumeQueryService queryService;
     private final PerfumeService perfumeService;
 
-    public AdminPerfumeController(PerfumeService perfumeService) {
+    public AdminPerfumeController(AdminPerfumeQueryService queryService,
+                                  PerfumeService perfumeService) {
+        this.queryService = queryService;
         this.perfumeService = perfumeService;
     }
 
@@ -40,7 +43,7 @@ public class AdminPerfumeController {
             @RequestParam(name = "conFoto", required = false) Boolean conFoto,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "24") int size) {
-        return perfumeService.list(search, familiaId, genero, stock, conFoto, page, size);
+        return queryService.list(search, familiaId, genero, stock, conFoto, page, size);
     }
 
     @GetMapping("/{id}")

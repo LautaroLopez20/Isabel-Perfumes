@@ -1,6 +1,6 @@
 package com.isabelperfumes.common;
 
-import com.isabelperfumes.imagen.ImageStorageException;
+import com.isabelperfumes.common.ImageStorageException;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;

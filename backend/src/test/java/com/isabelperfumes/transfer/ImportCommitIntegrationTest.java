@@ -14,8 +14,7 @@ import com.isabelperfumes.catalog.FamiliaOlfativaRepository;
 import com.isabelperfumes.catalog.Genero;
 import com.isabelperfumes.catalog.Perfume;
 import com.isabelperfumes.catalog.PerfumeRepository;
-import com.isabelperfumes.imagen.Imagen;
-import com.isabelperfumes.imagen.ImagenRepository;
+import com.isabelperfumes.catalog.ImagenRepository;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,8 +69,7 @@ class ImportCommitIntegrationTest extends AdminSessionIntegrationSupport {
         existing = new Perfume("Sauvage EDP QA", MARCA, false, "Descripción original QA",
                 familia, Genero.HOMBRE, 100, Concentracion.EDP, new BigDecimal("99999.00"),
                 null, 5, false, false, "Bergamota original");
-        existing.getImagenes().add(new Imagen(existing, IMAGEN_EXISTENTE,
-                "isabel/sauvage-original-qa", 1, true));
+        existing.addImagen(IMAGEN_EXISTENTE, "isabel/sauvage-original-qa");
         existing = perfumeRepository.saveAndFlush(existing);
     }
 

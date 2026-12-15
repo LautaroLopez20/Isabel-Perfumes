@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.isabelperfumes.catalog.Perfume;
 import com.isabelperfumes.catalog.PerfumeRepository;
-import com.isabelperfumes.imagen.Imagen;
+import com.isabelperfumes.catalog.Imagen;
 import com.isabelperfumes.transfer.dto.ExportRow;
 
 import org.apache.commons.csv.CSVFormat;
