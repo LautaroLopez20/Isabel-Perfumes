@@ -114,8 +114,8 @@ public interface PerfumeRepository extends JpaRepository<Perfume, Long>,
                or lower(p.marca) like :searchPattern)
           and (:familiaId is null or p.familiaOlfativa.id = :familiaId)
           and (:genero is null or p.genero = :genero)
-          and (:stockDisponible = true or p.stock > 0)
-          and (:stockAgotado = true or p.stock = 0)
+          and (:stockDisponible = false or p.stock > 0)
+          and (:stockAgotado = false or p.stock = 0)
           and (:conFoto is null or exists (select 1 from Imagen i where i.perfume = p))
         order by p.createdAt desc, p.id desc
         """,
@@ -126,8 +126,8 @@ public interface PerfumeRepository extends JpaRepository<Perfume, Long>,
                or lower(p.marca) like :searchPattern)
            and (:familiaId is null or p.familiaOlfativa.id = :familiaId)
            and (:genero is null or p.genero = :genero)
-           and (:stockDisponible = true or p.stock > 0)
-           and (:stockAgotado = true or p.stock = 0)
+           and (:stockDisponible = false or p.stock > 0)
+           and (:stockAgotado = false or p.stock = 0)
            and (:conFoto is null or exists (select 1 from Imagen i where i.perfume = p))
         """
     )
